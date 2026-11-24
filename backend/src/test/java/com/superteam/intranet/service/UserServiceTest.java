@@ -49,6 +49,11 @@ class UserServiceTest {
                 "My bio",
                 null,
                 null,
+                null,
+                null,
+                null,
+                null,
+                null,
                 null
         );
 
