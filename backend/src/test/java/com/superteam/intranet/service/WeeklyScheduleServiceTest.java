@@ -138,4 +138,54 @@ class WeeklyScheduleServiceTest {
         verify(weeklyScheduleRepository, never())
                 .findAll();
     }
+
+
+    // ==================== Filtrering efter klass och klassrum ====================
+
+    @Test
+    void getSchedulesShouldFilterByClassIdAndClassroomId() {
+
+        // Arrange
+        WeeklySchedule schedule = new WeeklySchedule();
+
+        WeeklyScheduleResponse expectedResponse =
+                new WeeklyScheduleResponse(
+                        1L,
+                        1L,
+                        "HT25",
+                        1L,
+                        "Fullstacksalen",
+                        1,
+                        LocalTime.of(9, 0),
+                        LocalTime.of(10, 0),
+                        LocalDate.of(2026, 8, 24),
+                        LocalDate.of(2027, 6, 1)
+                );
+
+        when(schoolClassRepository.existsById(1L))
+                .thenReturn(true);
+
+        when(classroomRepository.existsById(1L))
+                .thenReturn(true);
+
+        when(weeklyScheduleRepository
+                .findBySchoolClass_IdAndClassroom_Id(1L, 1L))
+                .thenReturn(List.of(schedule));
+
+        when(weeklyScheduleMapper.toResponse(schedule))
+                .thenReturn(expectedResponse);
+
+        // Act
+        List<WeeklyScheduleResponse> result =
+                weeklyScheduleService.getSchedules(1L, 1L);
+
+        // Assert
+        assertEquals(List.of(expectedResponse), result);
+
+        verify(weeklyScheduleRepository)
+                .findBySchoolClass_IdAndClassroom_Id(1L, 1L);
+
+        verify(weeklyScheduleRepository, never())
+                .findAll();
+    }
 }
