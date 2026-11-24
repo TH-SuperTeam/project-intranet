@@ -42,10 +42,14 @@ class WeeklyScheduleServiceTest {
     @InjectMocks
     private WeeklyScheduleService weeklyScheduleService;
 
+
+    // ==================== Filtrering efter klass ====================
+
     @Test
     void getSchedulesShouldFilterByClassId() {
 
         // Arrange
+        // Förbered ett schema som ska returneras när vi filtrerar på klassens ID.
         WeeklySchedule schedule = new WeeklySchedule();
 
         WeeklyScheduleResponse expectedResponse =
@@ -78,9 +82,59 @@ class WeeklyScheduleServiceTest {
         // Assert
         assertEquals(List.of(expectedResponse), result);
 
+        // Kontrollera att filtreringen görs i repositoryt
+        // och att alla scheman inte hämtas.
         verify(weeklyScheduleRepository)
                 .findBySchoolClass_Id(1L);
 
+        verify(weeklyScheduleRepository, never())
+                .findAll();
+    }
+
+
+    // ==================== Filtrering efter klassrum ====================
+
+    @Test
+    void getSchedulesShouldFilterByClassroomId() {
+
+        // Arrange
+        WeeklySchedule schedule = new WeeklySchedule();
+
+        WeeklyScheduleResponse expectedResponse =
+                new WeeklyScheduleResponse(
+                        1L,
+                        1L,
+                        "HT25",
+                        1L,
+                        "Fullstacksalen",
+                        1,
+                        LocalTime.of(9, 0),
+                        LocalTime.of(10, 0),
+                        LocalDate.of(2026, 8, 24),
+                        LocalDate.of(2027, 6, 1)
+                );
+
+        when(classroomRepository.existsById(1L))
+                .thenReturn(true);
+
+        when(weeklyScheduleRepository.findByClassroom_Id(1L))
+                .thenReturn(List.of(schedule));
+
+        when(weeklyScheduleMapper.toResponse(schedule))
+                .thenReturn(expectedResponse);
+
+        // Act
+        List<WeeklyScheduleResponse> result =
+                weeklyScheduleService.getSchedules(null, 1L);
+
+        // Assert
+        assertEquals(List.of(expectedResponse), result);
+
+        // Kontrollera att schemat hämtas med klassrumsfiltret
+        verify(weeklyScheduleRepository)
+                .findByClassroom_Id(1L);
+
+        // Kontrollera att alla scheman inte hämtas
         verify(weeklyScheduleRepository, never())
                 .findAll();
     }
