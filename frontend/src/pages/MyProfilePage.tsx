@@ -310,6 +310,8 @@ const MyProfilePage = () => {
                         school={profile.school}
                         programName={profile.programName}
                         className={profile.className}
+                        programActive={profile.programActive}
+                        classActive={profile.classActive}
                     />
                 </div>
 
