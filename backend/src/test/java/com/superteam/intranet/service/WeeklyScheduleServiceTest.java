@@ -46,7 +46,9 @@ class WeeklyScheduleServiceTest {
     private WeeklyScheduleService weeklyScheduleService;
 
 
-    // ==================== Filtrering efter klass ====================
+    // ==================== Filtrering ====================
+
+    // Testar att scheman filtreras på klass-ID.
     @Test
     void getSchedulesShouldFilterByClassId() {
 
@@ -82,7 +84,7 @@ class WeeklyScheduleServiceTest {
     }
 
 
-    // ==================== Filtrering efter klassrum ====================
+    // Testar att scheman filtreras på klassrums-ID.
     @Test
     void getSchedulesShouldFilterByClassroomId() {
 
@@ -117,7 +119,7 @@ class WeeklyScheduleServiceTest {
     }
 
 
-    // ==================== Filtrering efter klass och klassrum ====================
+    // Testar att scheman filtreras på både klass-ID och klassrums-ID.
     @Test
     void getSchedulesShouldFilterByClassIdAndClassroomId() {
 
@@ -154,7 +156,9 @@ class WeeklyScheduleServiceTest {
     }
 
 
-    // ==================== Validering av klass-ID: ogiltigt värde ====================
+    // ==================== Validering ====================
+
+    // Testar att ett klass-ID på 0 ger BAD_REQUEST.
     @Test
     void getSchedulesShouldThrowBadRequestWhenClassIdIsZero() {
 
@@ -168,7 +172,7 @@ class WeeklyScheduleServiceTest {
     }
 
 
-    // ==================== Validering av klass-ID: klass saknas ====================
+    // Testar att ett klass-ID som inte finns ger NOT_FOUND.
     @Test
     void getSchedulesShouldThrowNotFoundWhenClassIdDoesNotExist() {
 
@@ -192,6 +196,7 @@ class WeeklyScheduleServiceTest {
 
 
     // ==================== Helper ====================
+
     private WeeklyScheduleResponse createScheduleResponse() {
         return new WeeklyScheduleResponse(
                 1L,
