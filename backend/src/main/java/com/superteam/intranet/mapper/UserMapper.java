@@ -27,7 +27,8 @@ public class UserMapper {
                 getProgramId(user),
                 getProgramName(user),
                 getClassId(user),
-                getClassName(user)
+                getClassName(user),
+                getClassActive(user)
         );
     }
 
@@ -136,6 +137,18 @@ public class UserMapper {
     private String getClassName(User user) {
         return user.getSchoolClass() != null
                 ? user.getSchoolClass().getName()
+                : null;
+    }
+
+    private Boolean getProgramActive(User user) {
+        return user.getProgram() != null
+                ? user.getProgram().isActive()
+                : null;
+    }
+
+    private Boolean getClassActive(User user) {
+        return user.getSchoolClass() != null
+                ? user.getSchoolClass().isActive()
                 : null;
     }
 }
