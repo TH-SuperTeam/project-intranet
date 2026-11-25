@@ -3,6 +3,7 @@ package com.superteam.intranet.service;
 import com.superteam.intranet.dto.ClassroomTodayResponse;
 import com.superteam.intranet.model.Classroom;
 import com.superteam.intranet.model.ScheduleOverride;
+import com.superteam.intranet.model.OverrideType;
 import com.superteam.intranet.model.SchoolClass;
 import com.superteam.intranet.model.WeeklySchedule;
 import com.superteam.intranet.repository.ClassroomRepository;
@@ -44,6 +45,8 @@ class ClassroomTodayServiceTest {
                     scheduleOverrideRepository,
                     clock
             );
+
+    // ==================== Grundschema ====================
 
     // Testar att grundschemat används igen när ingen schemaavvikelse gäller idag.
     @Test
@@ -98,4 +101,219 @@ class ClassroomTodayServiceTest {
         assertEquals(LocalTime.of(9, 0), status.bookings().get(0).startTime());
         assertEquals(LocalTime.of(10, 0), status.bookings().get(0).endTime());
     }
+
+
+    // Testar att grundschemat används när ingen schemaavvikelse
+    // har börjat gälla för dagens datum.
+    @Test
+    void getTodayShouldReturnBaseScheduleBeforeOverridePeriodStarts() {
+
+        // Arrange
+        LocalDate today = LocalDate.of(2026, 11, 23);
+
+        Classroom classroom = mock(Classroom.class);
+        when(classroom.getId()).thenReturn(10L);
+        when(classroom.getName()).thenReturn("Sal 101");
+
+        SchoolClass schoolClass = mock(SchoolClass.class);
+        when(schoolClass.getId()).thenReturn(20L);
+        when(schoolClass.getName()).thenReturn("Klass 7A");
+
+        WeeklySchedule schedule = mock(WeeklySchedule.class);
+        when(schedule.getId()).thenReturn(30L);
+        when(schedule.getClassroom()).thenReturn(classroom);
+        when(schedule.getSchoolClass()).thenReturn(schoolClass);
+        when(schedule.getStartTime()).thenReturn(LocalTime.of(9, 0));
+        when(schedule.getEndTime()).thenReturn(LocalTime.of(10, 0));
+
+        when(weeklyScheduleRepository
+                .findByWeekdayAndValidFromLessThanEqualAndValidUntilGreaterThanEqual(
+                        1, today, today))
+                .thenReturn(List.of(schedule));
+
+        // Schemaavvikelsen börjar först nästa vecka och gäller därför inte idag.
+        when(scheduleOverrideRepository
+                .findByWeeklySchedule_WeekdayAndValidFromLessThanEqualAndValidUntilGreaterThanEqual(
+                        1, today, today))
+                .thenReturn(List.of());
+
+        when(classroomRepository.findAll(Sort.by("name")))
+                .thenReturn(List.of(classroom));
+
+        // Act
+        ClassroomTodayResponse response = classroomTodayService.getToday();
+
+        // Assert
+        assertEquals(today, response.date());
+        assertEquals(1, response.classrooms().size());
+
+        ClassroomTodayResponse.ClassroomStatus status =
+                response.classrooms().get(0);
+
+        assertEquals(10L, status.id());
+        assertEquals("Sal 101", status.name());
+        assertEquals(1, status.bookings().size());
+
+        assertEquals(
+                LocalTime.of(9, 0),
+                status.bookings().get(0).startTime()
+        );
+
+        assertEquals(
+                LocalTime.of(10, 0),
+                status.bookings().get(0).endTime()
+        );
+    }
+
+
+    // ==================== Schemaavvikelser ====================
+
+    // Testar att avvikelsen gäller under hela perioden,
+    // inklusive slutdatumet.
+    @Test
+    void getTodayShouldApplyOverrideOnItsValidUntilDate() {
+
+        // Arrange
+        LocalDate today = LocalDate.of(2026, 11, 23);
+
+        Classroom baseClassroom = mock(Classroom.class);
+        when(baseClassroom.getId()).thenReturn(10L);
+        when(baseClassroom.getName()).thenReturn("Sal 101");
+
+        Classroom overrideClassroom = mock(Classroom.class);
+        when(overrideClassroom.getId()).thenReturn(11L);
+        when(overrideClassroom.getName()).thenReturn("Sal 202");
+
+        SchoolClass schoolClass = mock(SchoolClass.class);
+        when(schoolClass.getId()).thenReturn(20L);
+        when(schoolClass.getName()).thenReturn("Klass 7A");
+
+        WeeklySchedule schedule = mock(WeeklySchedule.class);
+        when(schedule.getId()).thenReturn(30L);
+        when(schedule.getClassroom()).thenReturn(baseClassroom);
+        when(schedule.getSchoolClass()).thenReturn(schoolClass);
+        when(schedule.getStartTime()).thenReturn(LocalTime.of(9, 0));
+        when(schedule.getEndTime()).thenReturn(LocalTime.of(10, 0));
+
+        ScheduleOverride override = mock(ScheduleOverride.class);
+        when(override.getWeeklySchedule()).thenReturn(schedule);
+        when(override.getOverrideType()).thenReturn(OverrideType.MODIFY);
+        when(override.getClassroom()).thenReturn(overrideClassroom);
+        when(override.getStartTime()).thenReturn(LocalTime.of(10, 0));
+        when(override.getEndTime()).thenReturn(LocalTime.of(11, 0));
+        when(override.getValidFrom())
+                .thenReturn(LocalDate.of(2026, 11, 16));
+        when(override.getValidUntil()).thenReturn(today);
+
+        when(weeklyScheduleRepository
+                .findByWeekdayAndValidFromLessThanEqualAndValidUntilGreaterThanEqual(
+                        1, today, today))
+                .thenReturn(List.of(schedule));
+
+        when(scheduleOverrideRepository
+                .findByWeeklySchedule_WeekdayAndValidFromLessThanEqualAndValidUntilGreaterThanEqual(
+                        1, today, today))
+                .thenReturn(List.of(override));
+
+        when(classroomRepository.findAll(Sort.by("name")))
+                .thenReturn(List.of(baseClassroom, overrideClassroom));
+
+        // Act
+        ClassroomTodayResponse response = classroomTodayService.getToday();
+
+        // Assert
+        ClassroomTodayResponse.ClassroomStatus status =
+                response.classrooms().get(1);
+
+        assertEquals(11L, status.id());
+        assertEquals(1, status.bookings().size());
+
+        assertEquals(
+                LocalTime.of(10, 0),
+                status.bookings().get(0).startTime()
+        );
+
+        assertEquals(
+                LocalTime.of(11, 0),
+                status.bookings().get(0).endTime()
+        );
+    }
+
+    // ==================== Återgång till grundschema ====================
+
+    // Testar att grundschemat gäller igen efter att avvikelsens
+    // giltighetsperiod har upphört.
+    @Test
+    void getTodayShouldReturnBaseScheduleAfterOverridePeriodHasEnded() {
+
+        // Arrange
+        LocalDate today = LocalDate.of(2026, 11, 30);
+
+        Clock testClock = Clock.fixed(
+                Instant.parse("2026-11-30T09:30:00Z"),
+                ZoneId.of("Europe/Stockholm")
+        );
+
+        ClassroomTodayService service = new ClassroomTodayService(
+                classroomRepository,
+                weeklyScheduleRepository,
+                scheduleOverrideRepository,
+                testClock
+        );
+
+        Classroom classroom = mock(Classroom.class);
+        when(classroom.getId()).thenReturn(10L);
+        when(classroom.getName()).thenReturn("Sal 101");
+
+        SchoolClass schoolClass = mock(SchoolClass.class);
+        when(schoolClass.getId()).thenReturn(20L);
+        when(schoolClass.getName()).thenReturn("Klass 7A");
+
+        WeeklySchedule schedule = mock(WeeklySchedule.class);
+        when(schedule.getId()).thenReturn(30L);
+        when(schedule.getClassroom()).thenReturn(classroom);
+        when(schedule.getSchoolClass()).thenReturn(schoolClass);
+        when(schedule.getStartTime()).thenReturn(LocalTime.of(9, 0));
+        when(schedule.getEndTime()).thenReturn(LocalTime.of(10, 0));
+
+        when(weeklyScheduleRepository
+                .findByWeekdayAndValidFromLessThanEqualAndValidUntilGreaterThanEqual(
+                        1, today, today))
+                .thenReturn(List.of(schedule));
+
+        // Avvikelsen upphörde den 23 november.
+        // Den gäller därför inte längre den 30 november.
+        when(scheduleOverrideRepository
+                .findByWeeklySchedule_WeekdayAndValidFromLessThanEqualAndValidUntilGreaterThanEqual(
+                        1, today, today))
+                .thenReturn(List.of());
+
+        when(classroomRepository.findAll(Sort.by("name")))
+                .thenReturn(List.of(classroom));
+
+        // Act
+        ClassroomTodayResponse response = service.getToday();
+
+        // Assert
+        assertEquals(today, response.date());
+        assertEquals(1, response.classrooms().size());
+
+        ClassroomTodayResponse.ClassroomStatus status =
+                response.classrooms().get(0);
+
+        assertEquals(10L, status.id());
+        assertEquals("Sal 101", status.name());
+        assertEquals(1, status.bookings().size());
+
+        assertEquals(
+                LocalTime.of(9, 0),
+                status.bookings().get(0).startTime()
+        );
+
+        assertEquals(
+                LocalTime.of(10, 0),
+                status.bookings().get(0).endTime()
+        );
+    }
+
 }
