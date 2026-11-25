@@ -195,6 +195,20 @@ class WeeklyScheduleServiceTest {
     }
 
 
+    // Testar att ett klassrums-ID på 0 ger BAD_REQUEST.
+    @Test
+    void getSchedulesShouldThrowBadRequestWhenClassroomIdIsZero() {
+
+        // Act & Assert
+        ResponseStatusException exception = assertThrows(
+                ResponseStatusException.class,
+                () -> weeklyScheduleService.getSchedules(null, 0L)
+        );
+
+        assertEquals(HttpStatus.BAD_REQUEST, exception.getStatusCode());
+    }
+
+
     // ==================== Helper ====================
 
     private WeeklyScheduleResponse createScheduleResponse() {
