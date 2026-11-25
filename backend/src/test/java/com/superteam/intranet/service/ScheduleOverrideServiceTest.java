@@ -124,4 +124,28 @@ class ScheduleOverrideServiceTest {
 
         verifyNoInteractions(weeklyScheduleRepository);
     }
+
+
+    // Testar att radering av en avvikelse som inte finns ger 404.
+    @Test
+    void deleteOverrideShouldThrowNotFoundWhenOverrideDoesNotExist() {
+
+        // Arrange
+        Long overrideId = 99L;
+
+        when(scheduleOverrideRepository.existsById(overrideId))
+                .thenReturn(false);
+
+        // Act
+        ResponseStatusException exception = assertThrows(
+                ResponseStatusException.class,
+                () -> scheduleOverrideService.deleteOverride(overrideId)
+        );
+
+        // Assert
+        assertEquals(HttpStatus.NOT_FOUND, exception.getStatusCode());
+
+        verify(scheduleOverrideRepository, never())
+                .deleteById(anyLong());
+    }
 }
