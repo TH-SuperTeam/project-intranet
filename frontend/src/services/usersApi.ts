@@ -154,7 +154,12 @@ export const updateMyProfile = async (
     });
 
     if (res.status === 409) {
-        throw new Error("E-postadressen används redan av ett annat konto.");
+        const errorBody = await res.json().catch(() => null);
+
+        throw new Error(
+            errorBody?.message ||
+                "Ändringen kunde inte sparas på grund av en konflikt.",
+        );
     }
 
     if (res.status === 400) {
