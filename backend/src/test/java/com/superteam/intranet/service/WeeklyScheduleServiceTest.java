@@ -3,6 +3,7 @@ package com.superteam.intranet.service;
 
 import com.superteam.intranet.dto.WeeklyScheduleResponse;
 import com.superteam.intranet.mapper.WeeklyScheduleMapper;
+import com.superteam.intranet.model.ScheduleOverride;
 import com.superteam.intranet.model.WeeklySchedule;
 import com.superteam.intranet.repository.ClassroomRepository;
 import com.superteam.intranet.repository.ScheduleOverrideRepository;
@@ -10,6 +11,7 @@ import com.superteam.intranet.repository.SchoolClassRepository;
 import com.superteam.intranet.repository.WeeklyScheduleRepository;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
+import org.mockito.InOrder;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
@@ -19,6 +21,7 @@ import org.springframework.web.server.ResponseStatusException;
 import java.time.LocalDate;
 import java.time.LocalTime;
 import java.util.List;
+import java.util.Optional;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
@@ -352,6 +355,43 @@ class WeeklyScheduleServiceTest {
         );
     }
 
+
+    // ==================== Schemaavvikelser ====================
+
+    // ==================== Radering ====================
+
+    // Testar att avvikelser raderas innan grundschemat tas bort.
+    @Test
+    void deleteScheduleShouldDeleteOverridesBeforeDeletingSchedule() {
+
+        // Arrange
+        WeeklySchedule schedule = mock(WeeklySchedule.class);
+        ScheduleOverride override = mock(ScheduleOverride.class);
+
+        List<ScheduleOverride> overrides = List.of(override);
+
+        when(weeklyScheduleRepository.findById(1L))
+                .thenReturn(Optional.of(schedule));
+
+        when(scheduleOverrideRepository.findByWeeklySchedule_Id(1L))
+                .thenReturn(overrides);
+
+        InOrder inOrder = inOrder(
+                weeklyScheduleRepository,
+                scheduleOverrideRepository
+        );
+
+        // Act
+        weeklyScheduleService.deleteSchedule(1L);
+
+        // Assert
+        inOrder.verify(weeklyScheduleRepository).findById(1L);
+        inOrder.verify(scheduleOverrideRepository)
+                .findByWeeklySchedule_Id(1L);
+        inOrder.verify(scheduleOverrideRepository).deleteAll(overrides);
+        inOrder.verify(scheduleOverrideRepository).flush();
+        inOrder.verify(weeklyScheduleRepository).delete(schedule);
+    }
 
     // ==================== Helper ====================
 
