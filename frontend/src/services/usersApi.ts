@@ -21,7 +21,12 @@ export const createUser = async (user: CreateUserRequest) => {
     });
 
     if (res.status === 409) {
-        throw new Error("E-postadressen används redan av ett annat konto.");
+        const errorBody = await res.json().catch(() => null);
+
+        throw new Error(
+            errorBody?.message ||
+                "Användaren kunde inte skapas på grund av en konflikt.",
+        );
     }
 
     if (res.status === 403) {
