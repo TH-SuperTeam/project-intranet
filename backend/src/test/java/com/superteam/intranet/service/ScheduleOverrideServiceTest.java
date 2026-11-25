@@ -5,6 +5,7 @@ import com.superteam.intranet.mapper.ScheduleOverrideMapper;
 import com.superteam.intranet.model.OverrideType;
 import com.superteam.intranet.model.ScheduleOverride;
 import com.superteam.intranet.model.WeeklySchedule;
+import com.superteam.intranet.model.Classroom;
 import com.superteam.intranet.repository.ClassroomRepository;
 import com.superteam.intranet.repository.ScheduleOverrideRepository;
 import com.superteam.intranet.repository.WeeklyScheduleRepository;
@@ -88,6 +89,163 @@ class ScheduleOverrideServiceTest {
                 validFrom,
                 validUntil,
                 "Test av överlappande avvikelse"
+        );
+
+        // Act
+        ResponseStatusException exception = assertThrows(
+                ResponseStatusException.class,
+                () -> scheduleOverrideService.createOverride(request)
+        );
+
+        // Assert
+        assertEquals(HttpStatus.CONFLICT, exception.getStatusCode());
+
+        verify(scheduleOverrideRepository, never())
+                .save(any(ScheduleOverride.class));
+    }
+
+
+    // Testar att angränsande avvikelseperioder tillåts
+    // när de inte överlappar på någon faktisk lektionsdag.
+    @Test
+    void createOverrideShouldAllowAdjacentPeriods() {
+
+        // Arrange
+        WeeklySchedule schedule = mock(WeeklySchedule.class);
+        ScheduleOverride newOverride = mock(ScheduleOverride.class);
+
+        LocalDate validFrom = LocalDate.of(2026, 12, 1);
+        LocalDate validUntil = LocalDate.of(2026, 12, 7);
+
+        when(weeklyScheduleRepository.findById(1L))
+                .thenReturn(Optional.of(schedule));
+
+        when(schedule.getId()).thenReturn(1L);
+        when(schedule.getWeekday()).thenReturn(1);
+        when(schedule.getValidFrom())
+                .thenReturn(LocalDate.of(2026, 8, 24));
+        when(schedule.getValidUntil())
+                .thenReturn(LocalDate.of(2027, 6, 1));
+
+        // Det finns ingen avvikelse som överlappar den nya perioden.
+        when(scheduleOverrideRepository
+                .findByWeeklySchedule_IdAndValidFromLessThanEqualAndValidUntilGreaterThanEqual(
+                        1L, validUntil, validFrom))
+                .thenReturn(List.of());
+
+        // Grundschemat är det enda schemat som påverkas.
+        when(weeklyScheduleRepository
+                .findByWeekdayAndValidFromLessThanEqualAndValidUntilGreaterThanEqual(
+                        1, validUntil, validFrom))
+                .thenReturn(List.of(schedule));
+
+        // Det finns inga andra aktiva avvikelser för veckodagen.
+        when(scheduleOverrideRepository
+                .findByWeeklySchedule_WeekdayAndValidFromLessThanEqualAndValidUntilGreaterThanEqual(
+                        1, validUntil, validFrom))
+                .thenReturn(List.of());
+
+        ScheduleOverrideRequest request = new ScheduleOverrideRequest(
+                1L,
+                OverrideType.CANCEL,
+                null,
+                null,
+                null,
+                validFrom,
+                validUntil,
+                "Angränsande avvikelseperiod"
+        );
+
+        when(scheduleOverrideMapper.toEntity(
+                request, schedule, null))
+                .thenReturn(newOverride);
+
+        when(scheduleOverrideRepository.save(newOverride))
+                .thenReturn(newOverride);
+
+        when(scheduleOverrideMapper.toResponse(newOverride))
+                .thenReturn(null);
+
+        // Act
+        scheduleOverrideService.createOverride(request);
+
+        // Assert
+        verify(scheduleOverrideRepository).save(newOverride);
+    }
+
+
+    // Testar att en avvikelse som orsakar dubbelbokning
+    // av ett klassrum ger 409 CONFLICT.
+    @Test
+    void createOverrideShouldThrowConflictWhenClassroomIsAlreadyBooked() {
+
+        // Arrange
+        WeeklySchedule schedule = mock(WeeklySchedule.class);
+        WeeklySchedule otherSchedule = mock(WeeklySchedule.class);
+
+        Classroom originalClassroom = mock(Classroom.class);
+        Classroom occupiedClassroom = mock(Classroom.class);
+
+        LocalDate validFrom = LocalDate.of(2026, 11, 23);
+        LocalDate validUntil = LocalDate.of(2026, 11, 30);
+
+        when(weeklyScheduleRepository.findById(1L))
+                .thenReturn(Optional.of(schedule));
+        when(schedule.getId()).thenReturn(1L);
+        when(schedule.getWeekday()).thenReturn(1);
+        when(schedule.getValidFrom())
+                .thenReturn(LocalDate.of(2026, 8, 24));
+        when(schedule.getValidUntil())
+                .thenReturn(LocalDate.of(2027, 6, 1));
+        when(schedule.getStartTime()).thenReturn(
+                java.time.LocalTime.of(9, 0));
+        when(schedule.getEndTime()).thenReturn(
+                java.time.LocalTime.of(10, 0));
+
+
+        when(occupiedClassroom.getId()).thenReturn(20L);
+
+        when(classroomRepository.findById(20L))
+                .thenReturn(Optional.of(occupiedClassroom));
+
+        // Ingen befintlig avvikelse överlappar samma grundschema.
+        when(scheduleOverrideRepository
+                .findByWeeklySchedule_IdAndValidFromLessThanEqualAndValidUntilGreaterThanEqual(
+                        1L, validUntil, validFrom))
+                .thenReturn(List.of());
+
+        // Det andra grundschemat bokar redan Sal 202
+        // under samma tid.
+        when(weeklyScheduleRepository
+                .findByWeekdayAndValidFromLessThanEqualAndValidUntilGreaterThanEqual(
+                        1, validUntil, validFrom))
+                .thenReturn(List.of(schedule, otherSchedule));
+
+        when(otherSchedule.getId()).thenReturn(2L);
+        when(otherSchedule.getValidFrom())
+                .thenReturn(LocalDate.of(2026, 8, 24));
+        when(otherSchedule.getValidUntil())
+                .thenReturn(LocalDate.of(2027, 6, 1));
+        when(otherSchedule.getClassroom()).thenReturn(occupiedClassroom);
+        when(otherSchedule.getStartTime()).thenReturn(
+                java.time.LocalTime.of(9, 0));
+        when(otherSchedule.getEndTime()).thenReturn(
+                java.time.LocalTime.of(10, 0));
+
+        when(scheduleOverrideRepository
+                .findByWeeklySchedule_WeekdayAndValidFromLessThanEqualAndValidUntilGreaterThanEqual(
+                        1, validUntil, validFrom))
+                .thenReturn(List.of());
+
+        ScheduleOverrideRequest request = new ScheduleOverrideRequest(
+                1L,
+                OverrideType.MODIFY,
+                20L,
+                null,
+                null,
+                validFrom,
+                validUntil,
+                "Flytt till redan bokat klassrum"
         );
 
         // Act
