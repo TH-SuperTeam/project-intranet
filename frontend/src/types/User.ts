@@ -17,4 +17,5 @@ export interface User {
     programName: string | null;
     classId: number | null;
     className: string | null;
+    classActive: boolean | null;
 }

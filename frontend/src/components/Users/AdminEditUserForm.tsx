@@ -174,6 +174,14 @@ const AdminEditUserForm = ({
                             {program.name}
                         </option>
                     ))}
+
+                    {profile.programActive === false &&
+                        programId !== null &&
+                        programId === profile.programId && (
+                            <option value={programId} disabled>
+                                {profile.programName} (arkiverat)
+                            </option>
+                        )}
                 </select>
                 {programsQuery.isError && (
                     <p role="alert">Kunde inte hämta utbildningar.</p>
@@ -207,6 +215,15 @@ const AdminEditUserForm = ({
                                 {schoolClass.name}
                             </option>
                         ))}
+
+                        {(profile.classActive === false ||
+                            profile.programActive === false) &&
+                            classId !== null &&
+                            classId === profile.classId && (
+                                <option value={classId} disabled>
+                                    {profile.className} (arkiverad utbildning)
+                                </option>
+                            )}
                     </select>
                     {classesQuery.isError && (
                         <p role="alert">Kunde inte hämta klasser.</p>
