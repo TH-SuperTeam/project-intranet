@@ -209,6 +209,29 @@ class WeeklyScheduleServiceTest {
     }
 
 
+    // Testar att ett klassrums-ID som inte finns ger NOT_FOUND.
+    @Test
+    void getSchedulesShouldThrowNotFoundWhenClassroomIdDoesNotExist() {
+
+        // Arrange
+        // Simulera att klassrummet med ID 99 inte finns i databasen.
+        when(classroomRepository.existsById(99L))
+                .thenReturn(false);
+
+        // Act & Assert
+        ResponseStatusException exception = assertThrows(
+                ResponseStatusException.class,
+                () -> weeklyScheduleService.getSchedules(null, 99L)
+        );
+
+        // Kontrollera att tjänsten returnerar 404 NOT_FOUND.
+        assertEquals(HttpStatus.NOT_FOUND, exception.getStatusCode());
+
+        // Kontrollera att inga scheman hämtas när klassrummet saknas.
+        verifyNoInteractions(weeklyScheduleRepository);
+    }
+
+
     // ==================== Helper ====================
 
     private WeeklyScheduleResponse createScheduleResponse() {
