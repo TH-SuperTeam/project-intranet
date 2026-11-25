@@ -286,6 +286,73 @@ class WeeklyScheduleServiceTest {
         assertEquals(HttpStatus.BAD_REQUEST, exception.getStatusCode());
     }
 
+
+
+    // ==================== Sortering ====================
+
+    // Testar att scheman sorteras efter veckodag och starttid.
+    @Test
+    void getSchedulesShouldSortByWeekdayAndStartTime() {
+
+        // Arrange
+        WeeklySchedule tuesdayEarly = mock(WeeklySchedule.class);
+        WeeklySchedule mondayLate = mock(WeeklySchedule.class);
+        WeeklySchedule mondayEarly = mock(WeeklySchedule.class);
+
+        when(tuesdayEarly.getWeekday()).thenReturn(2);
+
+        when(mondayLate.getWeekday()).thenReturn(1);
+        when(mondayLate.getStartTime()).thenReturn(LocalTime.of(10, 0));
+
+        when(mondayEarly.getWeekday()).thenReturn(1);
+        when(mondayEarly.getStartTime()).thenReturn(LocalTime.of(9, 0));
+
+        WeeklyScheduleResponse tuesdayResponse =
+                new WeeklyScheduleResponse(
+                        3L, 1L, "HT25", 1L, "Fullstacksalen", 2,
+                        LocalTime.of(8, 0), LocalTime.of(9, 0),
+                        LocalDate.of(2026, 8, 24), LocalDate.of(2027, 6, 1)
+                );
+
+        WeeklyScheduleResponse mondayLateResponse =
+                new WeeklyScheduleResponse(
+                        2L, 1L, "HT25", 1L, "Fullstacksalen", 1,
+                        LocalTime.of(10, 0), LocalTime.of(11, 0),
+                        LocalDate.of(2026, 8, 24), LocalDate.of(2027, 6, 1)
+                );
+
+        WeeklyScheduleResponse mondayEarlyResponse =
+                new WeeklyScheduleResponse(
+                        1L, 1L, "HT25", 1L, "Fullstacksalen", 1,
+                        LocalTime.of(9, 0), LocalTime.of(10, 0),
+                        LocalDate.of(2026, 8, 24), LocalDate.of(2027, 6, 1)
+                );
+
+        // Repositoryt returnerar scheman i osorterad ordning.
+        when(weeklyScheduleRepository.findAll())
+                .thenReturn(List.of(tuesdayEarly, mondayLate, mondayEarly));
+
+        when(weeklyScheduleMapper.toResponse(tuesdayEarly))
+                .thenReturn(tuesdayResponse);
+
+        when(weeklyScheduleMapper.toResponse(mondayLate))
+                .thenReturn(mondayLateResponse);
+
+        when(weeklyScheduleMapper.toResponse(mondayEarly))
+                .thenReturn(mondayEarlyResponse);
+
+        // Act
+        List<WeeklyScheduleResponse> result =
+                weeklyScheduleService.getSchedules(null, null);
+
+        // Assert
+        assertEquals(
+                List.of(mondayEarlyResponse, mondayLateResponse, tuesdayResponse),
+                result
+        );
+    }
+
+
     // ==================== Helper ====================
 
     private WeeklyScheduleResponse createScheduleResponse() {
