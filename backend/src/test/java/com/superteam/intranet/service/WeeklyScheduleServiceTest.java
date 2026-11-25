@@ -13,12 +13,15 @@ import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
+import org.springframework.http.HttpStatus;
+import org.springframework.web.server.ResponseStatusException;
 
 import java.time.LocalDate;
 import java.time.LocalTime;
 import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.mockito.Mockito.*;
 
 @ExtendWith(MockitoExtension.class)
@@ -44,7 +47,6 @@ class WeeklyScheduleServiceTest {
 
 
     // ==================== Filtrering efter klass ====================
-
     @Test
     void getSchedulesShouldFilterByClassId() {
 
@@ -52,19 +54,7 @@ class WeeklyScheduleServiceTest {
         // Förbered ett schema som ska returneras när vi filtrerar på klassens ID.
         WeeklySchedule schedule = new WeeklySchedule();
 
-        WeeklyScheduleResponse expectedResponse =
-                new WeeklyScheduleResponse(
-                        1L,
-                        1L,
-                        "HT25",
-                        1L,
-                        "Fullstacksalen",
-                        1,
-                        LocalTime.of(9, 0),
-                        LocalTime.of(10, 0),
-                        LocalDate.of(2026, 8, 24),
-                        LocalDate.of(2027, 6, 1)
-                );
+        WeeklyScheduleResponse response = createScheduleResponse();
 
         when(schoolClassRepository.existsById(1L))
                 .thenReturn(true);
@@ -73,14 +63,14 @@ class WeeklyScheduleServiceTest {
                 .thenReturn(List.of(schedule));
 
         when(weeklyScheduleMapper.toResponse(schedule))
-                .thenReturn(expectedResponse);
+                .thenReturn(response);
 
         // Act
         List<WeeklyScheduleResponse> result =
                 weeklyScheduleService.getSchedules(1L, null);
 
         // Assert
-        assertEquals(List.of(expectedResponse), result);
+        assertEquals(List.of(response), result);
 
         // Kontrollera att filtreringen görs i repositoryt
         // och att alla scheman inte hämtas.
@@ -93,26 +83,13 @@ class WeeklyScheduleServiceTest {
 
 
     // ==================== Filtrering efter klassrum ====================
-
     @Test
     void getSchedulesShouldFilterByClassroomId() {
 
         // Arrange
         WeeklySchedule schedule = new WeeklySchedule();
 
-        WeeklyScheduleResponse expectedResponse =
-                new WeeklyScheduleResponse(
-                        1L,
-                        1L,
-                        "HT25",
-                        1L,
-                        "Fullstacksalen",
-                        1,
-                        LocalTime.of(9, 0),
-                        LocalTime.of(10, 0),
-                        LocalDate.of(2026, 8, 24),
-                        LocalDate.of(2027, 6, 1)
-                );
+        WeeklyScheduleResponse response = createScheduleResponse();
 
         when(classroomRepository.existsById(1L))
                 .thenReturn(true);
@@ -121,14 +98,14 @@ class WeeklyScheduleServiceTest {
                 .thenReturn(List.of(schedule));
 
         when(weeklyScheduleMapper.toResponse(schedule))
-                .thenReturn(expectedResponse);
+                .thenReturn(response);
 
         // Act
         List<WeeklyScheduleResponse> result =
                 weeklyScheduleService.getSchedules(null, 1L);
 
         // Assert
-        assertEquals(List.of(expectedResponse), result);
+        assertEquals(List.of(response), result);
 
         // Kontrollera att schemat hämtas med klassrumsfiltret
         verify(weeklyScheduleRepository)
@@ -141,26 +118,13 @@ class WeeklyScheduleServiceTest {
 
 
     // ==================== Filtrering efter klass och klassrum ====================
-
     @Test
     void getSchedulesShouldFilterByClassIdAndClassroomId() {
 
         // Arrange
         WeeklySchedule schedule = new WeeklySchedule();
 
-        WeeklyScheduleResponse expectedResponse =
-                new WeeklyScheduleResponse(
-                        1L,
-                        1L,
-                        "HT25",
-                        1L,
-                        "Fullstacksalen",
-                        1,
-                        LocalTime.of(9, 0),
-                        LocalTime.of(10, 0),
-                        LocalDate.of(2026, 8, 24),
-                        LocalDate.of(2027, 6, 1)
-                );
+        WeeklyScheduleResponse response = createScheduleResponse();
 
         when(schoolClassRepository.existsById(1L))
                 .thenReturn(true);
@@ -173,19 +137,50 @@ class WeeklyScheduleServiceTest {
                 .thenReturn(List.of(schedule));
 
         when(weeklyScheduleMapper.toResponse(schedule))
-                .thenReturn(expectedResponse);
+                .thenReturn(response);
 
         // Act
         List<WeeklyScheduleResponse> result =
                 weeklyScheduleService.getSchedules(1L, 1L);
 
         // Assert
-        assertEquals(List.of(expectedResponse), result);
+        assertEquals(List.of(response), result);
 
         verify(weeklyScheduleRepository)
                 .findBySchoolClass_IdAndClassroom_Id(1L, 1L);
 
         verify(weeklyScheduleRepository, never())
                 .findAll();
+    }
+
+
+    // ==================== Validering av klass-ID ====================
+    @Test
+    void getSchedulesShouldThrowBadRequestWhenClassIdIsZero() {
+
+        // Act & Assert
+        ResponseStatusException exception = assertThrows(
+                ResponseStatusException.class,
+                () -> weeklyScheduleService.getSchedules(0L, null)
+        );
+
+        assertEquals(HttpStatus.BAD_REQUEST, exception.getStatusCode());
+    }
+
+
+    // ==================== Helper ====================
+    private WeeklyScheduleResponse createScheduleResponse() {
+        return new WeeklyScheduleResponse(
+                1L,
+                1L,
+                "HT25",
+                1L,
+                "Fullstacksalen",
+                1,
+                LocalTime.of(9, 0),
+                LocalTime.of(10, 0),
+                LocalDate.of(2026, 8, 24),
+                LocalDate.of(2027, 6, 1)
+        );
     }
 }
