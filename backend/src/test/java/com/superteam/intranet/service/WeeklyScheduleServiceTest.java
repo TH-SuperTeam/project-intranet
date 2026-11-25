@@ -2,6 +2,7 @@
 package com.superteam.intranet.service;
 
 import com.superteam.intranet.dto.WeeklyScheduleResponse;
+import com.superteam.intranet.dto.WeeklyScheduleRequest;
 import com.superteam.intranet.mapper.WeeklyScheduleMapper;
 import com.superteam.intranet.model.ScheduleOverride;
 import com.superteam.intranet.model.WeeklySchedule;
@@ -289,6 +290,62 @@ class WeeklyScheduleServiceTest {
         assertEquals(HttpStatus.BAD_REQUEST, exception.getStatusCode());
     }
 
+
+    // Testar att ett schema med sluttid före starttid avvisas.
+    @Test
+    void createScheduleShouldThrowExceptionWhenEndTimeIsBeforeStartTime() {
+
+        // Arrange
+        WeeklyScheduleRequest request = new WeeklyScheduleRequest(
+                1L,
+                1L,
+                1,
+                LocalTime.of(10, 0),
+                LocalTime.of(9, 0),
+                LocalDate.of(2026, 8, 24),
+                LocalDate.of(2027, 6, 1)
+        );
+
+        // Act & Assert
+        IllegalArgumentException exception = assertThrows(
+                IllegalArgumentException.class,
+                () -> weeklyScheduleService.createSchedule(request)
+        );
+
+        assertEquals(
+                "Sluttiden måste vara efter starttiden",
+                exception.getMessage()
+        );
+
+        // Kontrollera att schemat inte sparas när tiderna är ogiltiga.
+        verifyNoInteractions(weeklyScheduleRepository);
+    }
+
+
+    // Testar att ett schema med slutdatum före startdatum avvisas.
+    @Test
+    void createScheduleShouldThrowExceptionWhenEndDateIsBeforeStartDate() {
+
+        // Arrange
+        WeeklyScheduleRequest request = new WeeklyScheduleRequest(
+                1L,
+                1L,
+                1,
+                LocalTime.of(9, 0),
+                LocalTime.of(10, 0),
+                LocalDate.of(2027, 8, 24),
+                LocalDate.of(2027, 6, 1)
+        );
+
+        // Act & Assert
+        assertThrows(
+                IllegalArgumentException.class,
+                () -> weeklyScheduleService.createSchedule(request)
+        );
+
+        // Kontrollera att schemat inte sparas när perioden är ogiltig.
+        verifyNoInteractions(weeklyScheduleRepository);
+    }
 
 
     // ==================== Sortering ====================
