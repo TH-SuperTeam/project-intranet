@@ -131,6 +131,64 @@ class ScheduleOverrideServiceTest {
     }
 
 
+    // Testar att en befintlig schemaavvikelse uppdateras och sparas.
+    @Test
+    void updateOverrideShouldUpdateAndSaveExistingOverride() {
+
+        // Arrange
+        Long overrideId = 1L;
+
+        ScheduleOverrideRequest request = new ScheduleOverrideRequest(
+                1L,
+                OverrideType.CANCEL,
+                null,
+                null,
+                null,
+                LocalDate.of(2026, 11, 23),
+                LocalDate.of(2026, 11, 30),
+                "Uppdaterad avvikelse"
+        );
+
+        ScheduleOverride updatedOverride = mock(ScheduleOverride.class);
+        WeeklySchedule weeklySchedule = mock(WeeklySchedule.class);
+
+        when(scheduleOverrideRepository.existsById(overrideId))
+                .thenReturn(true);
+
+        when(weeklyScheduleRepository.findById(1L))
+                .thenReturn(Optional.of(weeklySchedule));
+
+        when(weeklySchedule.getId())
+                .thenReturn(1L);
+
+        when(weeklySchedule.getWeekday())
+                .thenReturn(1);
+
+        when(weeklySchedule.getValidFrom())
+                .thenReturn(LocalDate.of(2026, 8, 24));
+
+        when(weeklySchedule.getValidUntil())
+                .thenReturn(LocalDate.of(2027, 6, 1));
+
+        when(scheduleOverrideMapper.toEntity(
+                eq(request), any(WeeklySchedule.class), isNull()))
+                .thenReturn(updatedOverride);
+
+        when(scheduleOverrideRepository.save(updatedOverride))
+                .thenReturn(updatedOverride);
+
+        when(scheduleOverrideMapper.toResponse(updatedOverride))
+                .thenReturn(null);
+
+        // Act
+        scheduleOverrideService.updateOverride(overrideId, request);
+
+        // Assert
+        verify(updatedOverride).setId(overrideId);
+        verify(scheduleOverrideRepository).save(updatedOverride);
+    }
+
+
     // ==================== Radering av avvikelse ====================
 
     // Testar att avvikelsen tas bort och att grundschemat inte påverkas.
