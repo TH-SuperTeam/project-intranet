@@ -66,7 +66,8 @@ public class UserMapper {
                 getProgramId(user),
                 getProgramName(user),
                 getClassId(user),
-                getClassName(user)
+                getClassName(user),
+                getClassActive(user)
         );
     }
 
@@ -85,7 +86,8 @@ public class UserMapper {
                 getProgramId(user),
                 getProgramName(user),
                 getClassId(user),
-                getClassName(user)
+                getClassName(user),
+                getClassActive(user)
         );
     }
 
