@@ -156,6 +156,33 @@ class WeeklyScheduleServiceTest {
     }
 
 
+    // Testar att alla scheman hämtas när inga filter anges.
+    @Test
+    void getSchedulesShouldReturnAllSchedulesWhenNoFiltersAreProvided() {
+
+        // Arrange
+        WeeklySchedule schedule = new WeeklySchedule();
+
+        WeeklyScheduleResponse response = createScheduleResponse();
+
+        when(weeklyScheduleRepository.findAll())
+                .thenReturn(List.of(schedule));
+
+        when(weeklyScheduleMapper.toResponse(schedule))
+                .thenReturn(response);
+
+        // Act
+        List<WeeklyScheduleResponse> result =
+                weeklyScheduleService.getSchedules(null, null);
+
+        // Assert
+        assertEquals(List.of(response), result);
+
+        // Kontrollera att alla scheman hämtas.
+        verify(weeklyScheduleRepository).findAll();
+    }
+
+
     // ==================== Validering ====================
 
     // Testar att ett klass-ID på 0 ger BAD_REQUEST.
