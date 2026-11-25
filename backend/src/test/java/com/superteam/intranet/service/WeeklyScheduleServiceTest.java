@@ -154,7 +154,7 @@ class WeeklyScheduleServiceTest {
     }
 
 
-    // ==================== Validering av klass-ID ====================
+    // ==================== Validering av klass-ID: ogiltigt värde ====================
     @Test
     void getSchedulesShouldThrowBadRequestWhenClassIdIsZero() {
 
@@ -165,6 +165,29 @@ class WeeklyScheduleServiceTest {
         );
 
         assertEquals(HttpStatus.BAD_REQUEST, exception.getStatusCode());
+    }
+
+
+    // ==================== Validering av klass-ID: klass saknas ====================
+    @Test
+    void getSchedulesShouldThrowNotFoundWhenClassIdDoesNotExist() {
+
+        // Arrange
+        // Simulera att klassen med ID 99 inte finns i databasen.
+        when(schoolClassRepository.existsById(99L))
+                .thenReturn(false);
+
+        // Act & Assert
+        ResponseStatusException exception = assertThrows(
+                ResponseStatusException.class,
+                () -> weeklyScheduleService.getSchedules(99L, null)
+        );
+
+        // Kontrollera att tjänsten returnerar 404 NOT_FOUND.
+        assertEquals(HttpStatus.NOT_FOUND, exception.getStatusCode());
+
+        // Kontrollera att inga scheman hämtas när klassen saknas.
+        verifyNoInteractions(weeklyScheduleRepository);
     }
 
 
