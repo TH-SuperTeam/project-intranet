@@ -104,6 +104,33 @@ class ScheduleOverrideServiceTest {
     }
 
 
+    // ==================== Uppdatering av avvikelse ====================
+
+    // Testar att uppdatering av en avvikelse som inte finns ger 404.
+    @Test
+    void updateOverrideShouldThrowNotFoundWhenOverrideDoesNotExist() {
+
+        // Arrange
+        Long overrideId = 99L;
+
+        when(scheduleOverrideRepository.existsById(overrideId))
+                .thenReturn(false);
+
+        // Act
+        ResponseStatusException exception = assertThrows(
+                ResponseStatusException.class,
+                () -> scheduleOverrideService.updateOverride(
+                        overrideId, null)
+        );
+
+        // Assert
+        assertEquals(HttpStatus.NOT_FOUND, exception.getStatusCode());
+
+        verify(scheduleOverrideRepository, never())
+                .save(any(ScheduleOverride.class));
+    }
+
+
     // ==================== Radering av avvikelse ====================
 
     // Testar att avvikelsen tas bort och att grundschemat inte påverkas.
