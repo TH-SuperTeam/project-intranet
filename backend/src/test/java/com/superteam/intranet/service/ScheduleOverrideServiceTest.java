@@ -102,4 +102,26 @@ class ScheduleOverrideServiceTest {
         verify(scheduleOverrideRepository, never())
                 .save(any(ScheduleOverride.class));
     }
+
+
+    // ==================== Radering av avvikelse ====================
+
+    // Testar att avvikelsen tas bort och att grundschemat inte påverkas.
+    @Test
+    void deleteOverrideShouldDeleteOverrideAndKeepWeeklySchedule() {
+
+        // Arrange
+        Long overrideId = 1L;
+
+        when(scheduleOverrideRepository.existsById(overrideId))
+                .thenReturn(true);
+
+        // Act
+        scheduleOverrideService.deleteOverride(overrideId);
+
+        // Assert
+        verify(scheduleOverrideRepository).deleteById(overrideId);
+
+        verifyNoInteractions(weeklyScheduleRepository);
+    }
 }
