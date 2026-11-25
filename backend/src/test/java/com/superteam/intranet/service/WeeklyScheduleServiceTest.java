@@ -5,8 +5,10 @@ import com.superteam.intranet.dto.WeeklyScheduleResponse;
 import com.superteam.intranet.dto.WeeklyScheduleRequest;
 import com.superteam.intranet.mapper.WeeklyScheduleMapper;
 import com.superteam.intranet.model.ScheduleOverride;
+import com.superteam.intranet.model.SchoolClass;
 import com.superteam.intranet.model.WeeklySchedule;
 import com.superteam.intranet.repository.ClassroomRepository;
+import com.superteam.intranet.model.Classroom;
 import com.superteam.intranet.repository.ScheduleOverrideRepository;
 import com.superteam.intranet.repository.SchoolClassRepository;
 import com.superteam.intranet.repository.WeeklyScheduleRepository;
@@ -48,6 +50,66 @@ class WeeklyScheduleServiceTest {
 
     @InjectMocks
     private WeeklyScheduleService weeklyScheduleService;
+
+
+    //==================== Skapa grundschema ====================
+    @Test
+    void createScheduleShouldSaveScheduleWhenRequestIsValid() {
+
+        // Arrange
+        WeeklyScheduleRequest request = new WeeklyScheduleRequest(
+                1L,
+                1L,
+                1,
+                LocalTime.of(9, 0),
+                LocalTime.of(10, 0),
+                LocalDate.of(2026, 8, 24),
+                LocalDate.of(2027, 6, 1)
+        );
+
+        SchoolClass schoolClass = mock(SchoolClass.class);
+        Classroom classroom = mock(Classroom.class);
+        WeeklySchedule schedule = mock(WeeklySchedule.class);
+
+        WeeklyScheduleResponse response = createScheduleResponse();
+
+        when(schoolClassRepository.findById(1L))
+                .thenReturn(Optional.of(schoolClass));
+
+        when(classroomRepository.findById(1L))
+                .thenReturn(Optional.of(classroom));
+
+        when(classroom.getId()).thenReturn(1L);
+
+        when(weeklyScheduleRepository.findOverlapping(
+                1L,
+                1,
+                LocalTime.of(9, 0),
+                LocalTime.of(10, 0),
+                LocalDate.of(2026, 8, 24),
+                LocalDate.of(2027, 6, 1),
+                null
+        )).thenReturn(List.of());
+
+        when(weeklyScheduleMapper.toEntity(request, schoolClass, classroom))
+                .thenReturn(schedule);
+
+        when(weeklyScheduleRepository.save(schedule))
+                .thenReturn(schedule);
+
+        when(weeklyScheduleMapper.toResponse(schedule))
+                .thenReturn(response);
+
+        // Act
+        WeeklyScheduleResponse result =
+                weeklyScheduleService.createSchedule(request);
+
+        // Assert
+        assertEquals(response, result);
+
+        verify(weeklyScheduleRepository).save(schedule);
+    }
+
 
 
     // ==================== Filtrering ====================
@@ -348,6 +410,75 @@ class WeeklyScheduleServiceTest {
     }
 
 
+    // Testar att ett schema med klass som inte finns ger NOT_FOUND.
+    @Test
+    void createScheduleShouldThrowNotFoundWhenClassDoesNotExist() {
+
+        // Arrange
+        WeeklyScheduleRequest request = new WeeklyScheduleRequest(
+                99L,
+                1L,
+                1,
+                LocalTime.of(9, 0),
+                LocalTime.of(10, 0),
+                LocalDate.of(2026, 8, 24),
+                LocalDate.of(2027, 6, 1)
+        );
+
+        when(schoolClassRepository.findById(99L))
+                .thenReturn(Optional.empty());
+
+        // Act & Assert
+        ResponseStatusException exception = assertThrows(
+                ResponseStatusException.class,
+                () -> weeklyScheduleService.createSchedule(request)
+        );
+
+        assertEquals(HttpStatus.NOT_FOUND, exception.getStatusCode());
+
+        // Kontrollera att schemat inte sparas.
+        verify(weeklyScheduleRepository, never())
+                .save(any(WeeklySchedule.class));
+    }
+
+
+    // Testar att ett schema med klassrum som inte finns ger NOT_FOUND.
+    @Test
+    void createScheduleShouldThrowNotFoundWhenClassroomDoesNotExist() {
+
+        // Arrange
+        WeeklyScheduleRequest request = new WeeklyScheduleRequest(
+                1L,
+                99L,
+                1,
+                LocalTime.of(9, 0),
+                LocalTime.of(10, 0),
+                LocalDate.of(2026, 8, 24),
+                LocalDate.of(2027, 6, 1)
+        );
+
+        // Klassen finns.
+        when(schoolClassRepository.findById(1L))
+                .thenReturn(Optional.of(mock(SchoolClass.class)));
+
+        // Klassrummet med ID 99 finns inte.
+        when(classroomRepository.findById(99L))
+                .thenReturn(Optional.empty());
+
+        // Act & Assert
+        ResponseStatusException exception = assertThrows(
+                ResponseStatusException.class,
+                () -> weeklyScheduleService.createSchedule(request)
+        );
+
+        assertEquals(HttpStatus.NOT_FOUND, exception.getStatusCode());
+
+        // Kontrollera att schemat inte sparas.
+        verify(weeklyScheduleRepository, never())
+                .save(any(WeeklySchedule.class));
+    }
+
+
     // ==================== Sortering ====================
 
     // Testar att scheman sorteras efter veckodag och starttid.
@@ -413,8 +544,6 @@ class WeeklyScheduleServiceTest {
     }
 
 
-    // ==================== Schemaavvikelser ====================
-
     // ==================== Radering ====================
 
     // Testar att avvikelser raderas innan grundschemat tas bort.
@@ -449,6 +578,31 @@ class WeeklyScheduleServiceTest {
         inOrder.verify(scheduleOverrideRepository).flush();
         inOrder.verify(weeklyScheduleRepository).delete(schedule);
     }
+
+    // Testar om schemat inte finns ska service-metoden kasta 404 NOT_FOUND
+    @Test
+    void deleteScheduleShouldThrowNotFoundWhenScheduleDoesNotExist() {
+
+        // Arrange
+        when(weeklyScheduleRepository.findById(99L))
+                .thenReturn(Optional.empty());
+
+        // Act & Assert
+        ResponseStatusException exception = assertThrows(
+                ResponseStatusException.class,
+                () -> weeklyScheduleService.deleteSchedule(99L)
+        );
+
+        assertEquals(HttpStatus.NOT_FOUND, exception.getStatusCode());
+
+        // Kontrollera att inga avvikelser raderas
+        verifyNoInteractions(scheduleOverrideRepository);
+
+        // Kontrollera att inget schema raderas
+        verify(weeklyScheduleRepository, never())
+                .delete(any(WeeklySchedule.class));
+    }
+
 
     // ==================== Helper ====================
 
