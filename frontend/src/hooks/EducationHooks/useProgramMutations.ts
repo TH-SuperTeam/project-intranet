@@ -18,6 +18,15 @@ export const useProgramMutations = () => {
         ]);
     };
 
+    const invalidateEducationAndUsers = async () => {
+        await Promise.all([
+            invalidateEducation(),
+            queryClient.invalidateQueries({ queryKey: ["users"] }),
+            queryClient.invalidateQueries({ queryKey: ["userProfile"] }),
+            queryClient.invalidateQueries({ queryKey: ["myProfile"] }),
+        ]);
+    };
+
     const createMutation = useMutation({
         mutationFn: createProgram,
         onSuccess: invalidateEducation,
@@ -31,17 +40,17 @@ export const useProgramMutations = () => {
             id: number;
             program: ProgramRequest;
         }) => updateProgram(id, program),
-        onSuccess: invalidateEducation,
+        onSuccess: invalidateEducationAndUsers,
     });
 
     const archiveMutation = useMutation({
         mutationFn: archiveProgram,
-        onSuccess: invalidateEducation,
+        onSuccess: invalidateEducationAndUsers,
     });
 
     const restoreMutation = useMutation({
         mutationFn: restoreProgram,
-        onSuccess: invalidateEducation,
+        onSuccess: invalidateEducationAndUsers,
     });
 
     const deleteMutation = useMutation({
