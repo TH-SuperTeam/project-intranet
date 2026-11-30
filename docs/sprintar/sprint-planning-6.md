@@ -49,8 +49,8 @@ N/A
 |  #188    |   Uppdatera databasschema    |     S    |      Mette    |
 |  #189     |   Uppdatera README    |   S      |    Mette      |
 |  #192     |   Strukturera och organisera projektets kod i tydligare mappar   |   L      |    Inna      |
-|  #199     |   Visa tydligare felmeddelande vid misslyckad inloggning   |   S    |     Mette     |
-|  #202    | Undersöka generated password |   S    |   Caroline       |
+|  #199     |   Visa tydligare felmeddelande vid misslyckad inloggning   |   S    |     Inna     |
+|  #207    | Som utvecklare vill jag förhindra att Spring Boot automatiskt skapar en standardanvändare med ett genererat lösenord |   M    |   Caroline       |
 |  #169     |  Begränsa behörighetsval för studenter |   S    |          |
 |  #168     | Redigera designen på rubriken "Skapa ny användare" |   S    |          |
 
