@@ -221,15 +221,6 @@
     font-size: 0.9rem;
 }
 
-.successMessage {
-    padding: 0.85rem 1rem;
-    border-radius: 8px;
-    background-color: var(--color-primary-soft);
-    color: var(--color-primary);
-    font-size: 0.9rem;
-    font-weight: 500;
-}
-
 /* ===== EDIT PROFILE FORM ===== */
 
 .editForm {
