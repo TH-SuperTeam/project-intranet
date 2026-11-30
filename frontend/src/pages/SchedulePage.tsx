@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react"
+import { useCallback, useEffect, useRef, useState } from "react"
 import { Plus } from "lucide-react"
 import { useScheduleOptions } from "../hooks/ScheduleHooks/useScheduleOptions"
 import {
@@ -16,6 +16,7 @@ import styles from "./SchedulePage.module.css"
 import ScheduleForm from "../components/Schedule/ScheduleForm"
 import ScheduleOverrideForm from "../components/Schedule/ScheduleOverrideForm"
 import ConfirmDialog from "../components/common/ConfirmDialog"
+import SuccessMessage from "../components/common/SuccessMessage"
 import FormModal from "../components/common/FormModal"
 import ScheduleDayView from "../components/Schedule/ScheduleDayView"
 import ScheduleWeekView from "../components/Schedule/ScheduleWeekView"
@@ -46,6 +47,7 @@ const SchedulePage = () => {
   const [classId, setClassId] = useState<number | undefined>()
   const [classroomId, setClassroomId] = useState<number | undefined>()
   const [successMessage, setSuccessMessage] = useState("")
+  const dismissSuccessMessage = useCallback(() => setSuccessMessage(""), [])
   const [showExpiredOverrides, setShowExpiredOverrides] = useState(false)
 
   const { user } = useAuth()
@@ -71,16 +73,6 @@ const SchedulePage = () => {
       })
     }
   }, [showCreateForm, editingSchedule, showOverrideForm, editingOverride])
-
-  useEffect(() => {
-    if (!successMessage) return
-
-    const timeoutId = window.setTimeout(() => {
-      setSuccessMessage("")
-    }, 5000)
-
-    return () => window.clearTimeout(timeoutId)
-  }, [successMessage])
 
   const createSchedule = useCreateWeeklySchedule()
   const updateSchedule = useUpdateWeeklySchedule()
@@ -407,11 +399,7 @@ const SchedulePage = () => {
       </header>
 
       <section className={styles.panel} aria-label="Schemalagda lektioner">
-        {successMessage && (
-          <p className={styles.success} role="status">
-            {successMessage}
-          </p>
-        )}
+        <SuccessMessage message={successMessage} onDismiss={dismissSuccessMessage} />
         <div ref={formRef} className={styles.formSection}>
           {(showCreateForm || editingSchedule) && canManageSchedule && (
             <ScheduleForm
