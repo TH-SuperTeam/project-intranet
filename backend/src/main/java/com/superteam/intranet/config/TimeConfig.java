@@ -9,6 +9,7 @@ import java.time.ZoneId;
 @Configuration
 public class TimeConfig {
 
+    // Samma tidszon används för datum och veckodagar i skolans scheman.
     public static final ZoneId STOCKHOLM = ZoneId.of("Europe/Stockholm");
 
     @Bean

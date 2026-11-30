@@ -1,6 +1,6 @@
 package com.superteam.intranet.security;
 
-import com.superteam.intranet.model.User;
+import com.superteam.intranet.model.user.User;
 import io.jsonwebtoken.Claims;
 import io.jsonwebtoken.Jwts;
 import io.jsonwebtoken.io.Decoders;

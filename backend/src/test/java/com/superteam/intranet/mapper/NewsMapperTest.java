@@ -1,10 +1,12 @@
 
 package com.superteam.intranet.mapper;
 
-import com.superteam.intranet.dto.CreateNewsRequest;
-import com.superteam.intranet.dto.NewsResponse;
-import com.superteam.intranet.model.News;
-import com.superteam.intranet.model.TargetAudience;
+import com.superteam.intranet.mapper.news.NewsMapper;
+
+import com.superteam.intranet.dto.news.CreateNewsRequest;
+import com.superteam.intranet.dto.news.NewsResponse;
+import com.superteam.intranet.model.news.News;
+import com.superteam.intranet.model.news.TargetAudience;
 import org.junit.jupiter.api.Test;
 
 import java.util.Set;
