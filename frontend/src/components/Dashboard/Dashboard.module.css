@@ -309,6 +309,39 @@
     }
 }
 
+/* ===== COMPACT PUBLIC DESKTOP ===== */
+
+@media (min-width: 1100px) and (max-width: 1599px) {
+    .publicDashboard .dashboard {
+        padding: 0.75rem;
+    }
+
+    .publicDashboard .welcomeHeader {
+        min-height: 0;
+        padding: 1rem 1.25rem;
+        gap: 1rem;
+    }
+
+    .publicHeaderLeft {
+        gap: 0.5rem;
+    }
+
+    .publicHeaderLogo {
+        max-width: 42rem;
+    }
+
+    .publicWelcomeText h1 {
+        font-size: 2rem;
+    }
+
+    .publicDashboard .widgetGrid,
+    .publicDashboard .widgetMain,
+    .publicDashboard .widgetColumn,
+    .publicWidgetColumn {
+        gap: 0.75rem;
+    }
+}
+
 /* ===== INFORMATIONSSKÄRM ===== */
 
 @media (min-width: 1600px) {
