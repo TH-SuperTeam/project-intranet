@@ -1,99 +1,116 @@
-<!--
-  INSTRUKTION
-  Det här är projektets startsida. Ersätt allt i den här filen med information om ert projekt.
-  Kommentarer som den här syns bara när man redigerar filen, inte på GitHub. Ta bort dem när ni är klara.
--->
+# Project Intranet
 
-# Projektnamn
+Ett webbaserat intranät för studenter och personal på Teknikhögskolan och Vårdyrkeshögskolan (Kalkstensvägen 3A i Lund). Användare kan hantera profiler, läsa nyheter, se scheman och ta del av relevant information via en gemensam dashboard. Projektet utvecklas med Java/Spring Boot och React/TypeScript enligt Scrum.
 
-<!-- En eller två meningar: vad gör applikationen och för vem? -->
+## Innehåll
 
-> **Project Intranet:** Ett webbaserat intranät för studenter och personal på Teknikhögskolan, där användare kan hantera profiler, läsa nyheter och ta del av relevant information via en gemensam dashboard. Projektet utvecklas med Java/Spring Boot och React/TypeScript enligt Scrum.
+- [Teamet](#teamet)
+- [Teknik](#teknik)
+- [Funktioner](#funktioner)
+- [Kom igång](#kom-igång)
+- [Demokonton](#demokonton)
+- [Databas](#databas)
+- [Behörigheter och API](#behörigheter-och-api)
+- [Testa återställning av lösenord](#testa-återställning-av-lösenord)
+- [Felsökning](#felsökning)
+- [Dokumentation](#dokumentation)
+- [Board](#board)
 
 ## Teamet
 
-| Namn | GitHub |
-|---|---|
-| Inna Kuljanac | |
-| Caroline Enggren | |
-| Josefine Asplund | |
-| Sofie Törnqvist | |
-| Mette Karlsson | |
+| Namn             | GitHub |
+| ---------------- | ------ |
+| Inna Kuljanac    |    https://github.com/InnaKuljanac    |
+| Caroline Enggren |    https://github.com/CarolineEnggren    |
+| Josefine Asplund |    https://github.com/JosefineAsplund    |
+| Sofie Törnqvist  |    https://github.com/SofieTornqvist    |
+| Mette Karlsson   |    https://github.com/mettekarlsson    |
 
 ## Teknik
 
-<!-- Frontend, backend, databas och eventuella större bibliotek. Motivera valet i docs/beslutslogg.md. -->
+| Del                | Teknik                                                      |
+| ------------------ | ----------------------------------------------------------- |
+| Frontend           | TypeScript, React, Vite, React Router, TanStack Query, Tailwind CSS |
+| Backend            | Java 21, Spring Boot, Spring Security (JWT), Spring Data JPA |
+| Databas            | MySQL 8.4, hostad på Enzonic                                |
+| Externa tjänster   | SMHI (väder), Trafiklab (bussavgångar)                      |
 
-| Del | Teknik |
-|---|---|
-| Frontend | TypeScript, React |
-| Backend | Java, Spring Boot |
-| Databas | |
+Projektet består av tre mappar i roten:
+
+```text
+backend/   Spring Boot-applikationen (API)
+frontend/  React-applikationen
+docs/      Dokumentation, sprintar och databasschema
+```
+
+## Funktioner
+
+- **Inloggning** med JWT och återställning av glömt lösenord
+- **Nyheter** med målgrupper (studenter, lärare, publik dashboard), bilder och sidindelning
+- **Användare** med sökning, filter (skola, program, klass, status) och sidindelning
+- **Profiler** där användaren kan redigera sina egna uppgifter och byta lösenord
+- **Utbildningar** (skolor, program och klasser), som administratörer hanterar
+- **Scheman** per klass med veckoschema och avvikelser (inställt, ändrad tid, extra sal)
+- **Dashboard och publik dashboard** med widgets för väder (SMHI), bussavgångar (Trafiklab), nyheter och dagens lektioner
 
 ## Kom igång
+ 
+Här startar du projektet lokalt med en egen databas och demodata. Du behöver inget konto hos oss.
+ 
+### Förutsättningar
+ 
+- Java 21
+- Node.js 24 och npm
+- MySQL 8 (MySQL 5.7 och MariaDB fungerar inte, schemat använder MySQL 8-funktioner)
 
 ### 1. Klona projektet
-
+ 
 ```bash
 git clone <repo-url>
-cd <projektmapp>
+cd project-intranet
 ```
-
-### 2. Konfigurera databasen
-
-Projektet använder MySQL. Se till att MySQL är installerat och att databasen `school_intranet` är skapad.
-
-1. Gå till `backend/src/main/resources/`.
-2. Kopiera filen `application.properties.example`.
-3. Döp kopian till `application.properties`.
-4. Öppna filen och fyll i dina egna MySQL-uppgifter:
-
-```properties
-spring.datasource.url=jdbc:mysql://localhost:3306/school_intranet
-spring.datasource.username=root
-spring.datasource.password=YOUR_PASSWORD
+ 
+### 2. Skapa databasen och lägg in demodata
+ 
+Kör kommandona från projektets rotmapp. Du får frågan efter ditt MySQL-lösenord.
+ 
+```bash
+mysql -u root -p -e "CREATE DATABASE school_intranet;"
+mysql -u root -p school_intranet -e "source docs/schema.sql"
+mysql -u root -p school_intranet -e "source docs/seed-demo.sql"
 ```
-
-**Viktigt:** `application.properties` innehåller lokala inloggningsuppgifter och ska inte pushas till GitHub. Kontrollera att filen finns i `.gitignore`.
-
-### 3. Konfigurera JWT (JSON Web Token)
-
-Backend använder JWT (JSON Web Token) för att hantera autentisering och säkerställa att endast inloggade användare kan komma åt skyddade endpoints.
-
-JWT-nyckeln används för att signera och verifiera tokens. Av säkerhetsskäl ska nyckeln aldrig sparas direkt i källkoden eller pushas till GitHub.
-
-Varje utvecklare behöver därför skapa en egen lokal JWT-nyckel innan backend startas.
-
-#### 1. Generera en JWT-nyckel
-
-För att skapa en säker JWT-nyckel används OpenSSL.
-
-Öppna terminalen och kör:
-
+ 
+- `docs/schema.sql` skapar alla tabeller.
+- `docs/seed-demo.sql` lägger in skolor, utbildningar, klasser, scheman, nyheter och [demokonton](#demokonton).
+Du kan också köra filerna i MySQL Workbench via *File → Run SQL Script*.
+ 
+**Viktigt:** `seed-demo.sql` innehåller konton med kända lösenord och är **endast till för lokal körning**. Kör den aldrig mot en delad eller riktig databas.
+ 
+### 3. Skapa din lokala konfiguration
+ 
+Backend använder profilen `local` (`spring.profiles.active=local`). Lokal konfiguration och hemligheter läggs i:
+ 
+`backend/src/main/resources/application-local.properties`
+ 
+Kopiera mallen `application-local.properties.example` i samma mapp, döp kopian till `application-local.properties` och fyll i dina värden. Filen är lokal och ska **inte pushas till GitHub** (den ligger i `.gitignore`).
+ 
+Det du behöver ändra:
+ 
+- `spring.datasource.password`: ditt eget MySQL-lösenord
+- `JWT_SECRET`: se nästa steg
+- `TRAFIKLAB_API_KEY`: se steg 5
+### 4. Skapa en JWT-nyckel
+ 
+JWT-nyckeln används för att signera och verifiera tokens. Nyckeln måste vara Base64-kodad.
+ 
+Med OpenSSL:
+ 
 ```bash
 openssl rand -base64 32
 ```
-
-Kommandot genererar en slumpmässig nyckel på 32 bytes, kodad i Base64.
-
-Exempel på resultat:
-
-```text
-aB3xYz9KpQ7mN2vL5wR8sT1uE4fG6hJ0kM3nP5qS7vA=
-```
-
-**Viktigt:** Exemplet ovan är endast illustrativt. Använd alltid din egen genererade nyckel.
-
-Kopiera den genererade nyckeln. Den behövs i nästa steg.
-
-Varje utvecklare ska generera sin egen nyckel. Det är inte nödvändigt att dela JWT-nycklar med övriga gruppmedlemmar.
-
-**Alternativ för Windows (PowerShell)**
-
-Om OpenSSL inte är installerat på din dator kan du istället generera en JWT-nyckel direkt via PowerShell.
-
-Öppna PowerShell och kör:
-
+ 
+Alternativ för Windows (PowerShell), om OpenSSL saknas:
+ 
 ```powershell
 $bytes = New-Object byte[] 32
 $rng = [System.Security.Cryptography.RandomNumberGenerator]::Create()
@@ -101,143 +118,138 @@ $rng.GetBytes($bytes)
 [Convert]::ToBase64String($bytes)
 $rng.Dispose()
 ```
-
-Kommandot genererar en slumpmässig nyckel på 32 bytes, kodad i Base64.
-
-Kopiera resultatet och använd det i nästa steg på samma sätt som med OpenSSL.
-
-#### 2. Konfigurera JWT-nyckeln lokalt
-
-JWT-konfigurationen finns i backendens:
-
-`backend/src/main/resources/application.properties`
-
-Där finns följande inställningar:
-
-```properties
-# JWT configuration
-jwt.secret=${JWT_SECRET}
-jwt.expiration=3600000
-```
-
-- `jwt.secret` hämtar JWT-nyckeln från en lokal miljövariabel som heter `JWT_SECRET`.
-- `jwt.expiration` anger hur länge en JWT-token är giltig, i millisekunder.
-
-Standardinställningen är `3600000`, vilket motsvarar **1 timme**.
-
-I din fil `backend/src/main/resources/application-local.properties` lägger du till ```JWT_SECRET=DIN_JWT_NYCKEL_123456```
-
-### 4. Konfigurera Trafiklab API
-
-Transportwidgeten använder Trafiklabs API för att hämta aktuella bussavgångar.
-
-Varje utvecklare utanför projektgruppen behöver skapa en egen API-nyckel via [Trafiklab](https://www.trafiklab.se/).
-
-1. Skapa ett konto på Trafiklab.
+ 
+Klistra in resultatet som `JWT_SECRET` i `application-local.properties`. Hur länge en token gäller styrs av `jwt.expiration` i `application.properties` (standard 1 timme).
+ 
+### 5. Trafiklab-nyckel (valfritt)
+ 
+Bussavgångarna hämtas från Trafiklabs Realtime API.
+ 
+1. Skapa ett konto på [Trafiklab](https://www.trafiklab.se/).
 2. Skapa ett projekt och aktivera Realtime API.
-3. Generera en API-nyckel.
-
-Lägg sedan till följande i `backend/src/main/resources/application-local.properties`:
-
-```properties
-TRAFIKLAB_API_KEY=DIN_EGEN_API_NYCKEL
-```
-
-API-nyckeln hämtas automatiskt av backendens konfiguration. Filen `application-local.properties` är lokal och ska inte pushas till GitHub.
-
-**Viktigt:** Dela aldrig din API-nyckel offentligt eller lägg in den direkt i källkoden.
-
-### 5. Starta backend
-
-Öppna terminalen i projektets rotmapp:
-
+3. Generera en API-nyckel och lägg den som `TRAFIKLAB_API_KEY` i `application-local.properties`.
+`TODO: verifiera om appen startar med ett påhittat värde, och beskriv vad som visas i bussvidgeten utan riktig nyckel.`
+ 
+Vädret hämtas från SMHI och kräver ingen nyckel.
+ 
+### 6. Starta backend
+ 
 ```bash
 cd backend
 ```
-
-Starta Spring Boot på Windows:
-
+ 
+Windows (PowerShell):
+ 
 ```powershell
 .\mvnw.cmd spring-boot:run
 ```
-
-Backend körs normalt på `http://localhost:8080`.
-
-### 6. Starta frontend
-
-Frontend är byggd med React, TypeScript och Vite.
-
-#### Installera beroenden
-
-Öppna en ny terminal i projektets rotmapp och gå till frontend-mappen:
-
+ 
+macOS/Linux:
+ 
+```bash
+./mvnw spring-boot:run
+```
+ 
+Backend körs på `http://localhost:8080`. Backendens tester körs med `mvnw test` (`mvnw.cmd test` på Windows).
+ 
+### 7. Starta frontend
+ 
+Öppna en ny terminal:
+ 
 ```bash
 cd frontend
-```
-
-Installera alla beroenden:
-
-```bash
 npm install
-```
-
-Detta behöver normalt bara göras första gången, eller när beroendena har ändrats.
-
-#### Starta utvecklingsservern
-
-Kör följande kommando:
-
-```bash
 npm run dev
 ```
-
-Terminalen visar en lokal URL, vanligtvis:
-
-```text
-http://localhost:5173
-```
-
-Öppna URL:en i webbläsaren för att se applikationen. Vite uppdaterar normalt sidan automatiskt när du sparar ändringar i koden.
-
-#### Kontrollera koden
-
-För att kontrollera att frontend-koden bygger utan fel:
-
+ 
+`npm install` behöver du bara köra första gången och när beroenden ändrats. Appen öppnas på `http://localhost:5173`. Logga in med ett av [demokontona](#demokonton).
+ 
+Övriga kommandon:
+ 
 ```bash
-npm run build
+npm run build   # kontrollerar att koden bygger
+npm run lint    # kontrollerar kodkvalitet med ESLint
 ```
-
-För att kontrollera kodens kvalitet med ESLint:
-
-```bash
-npm run lint
-```
-
-#### Starta både frontend och backend
-
-Frontend och backend körs i separata terminaler.
-
-- **Terminal 1:** Starta backend enligt instruktionerna ovan. Den körs normalt på `http://localhost:8080`.
-- **Terminal 2:** Starta frontend enligt instruktionerna ovan. Den körs normalt på `http://localhost:5173`.
-
-När båda är igång kan frontend och backend utvecklas och testas parallellt.
-
-**Tips:** Om `npm` inte känns igen i terminalen behöver Node.js installeras. Om du får problem med beroenden, kontrollera att du står i `frontend`-mappen och att du använder en Node.js-version som stöds av projektets Vite-version.
+ 
+CORS är konfigurerat för `http://localhost:5173`. Ändrar du frontendens port måste du även ändra den i backendens `SecurityConfig`.
+ 
+## Demokonton
+ 
+Alla demokonton har samma lösenord: `Demo-losenord-123`
+ 
+| Roll | E-post | Kan |
+| ---- | ------ | --- |
+| Administratör (lärare) | `admin@example.com` | Allt, inklusive att skapa användare, nyheter och utbildningar |
+| Lärare | `larare@example.com` | Läsa, samt hantera scheman |
+| Student (Teknikhögskolan) | `student.th@example.com` | Läsa |
+| Student (Vårdyrkeshögskolan) | `student.vh@example.com` | Läsa |
+ 
+## Databas
+ 
+Schemat (tabeller, relationer, index och regler) beskrivs i [Databasschema](docs/databasschema.md). Själva SQL-filerna finns i `docs/`:
+ 
+| Fil | Innehåll |
+| --- | -------- |
+| `docs/schema.sql` | Tabellstruktur, ingen data |
+| `docs/seed-demo.sql` | Demodata för lokal körning |
+ 
+Att tänka på:
+ 
+- Backend kör `spring.jpa.hibernate.ddl-auto=validate`. Hibernate **skapar eller ändrar aldrig tabeller**. Den kontrollerar bara att entiteterna stämmer med databasen. Ändrar du en entitet måste du alltså uppdatera tabellerna manuellt, samt `docs/schema.sql` och `docs/databasschema.md`.
+- Stämmer inte entiteterna med databasen vägrar backend att starta, med ett felmeddelande som pekar ut den tabell eller kolumn som saknas.
+## Behörigheter och API
+ 
+Användare har en **typ** (`STUDENT`, `TEACHER`) och en **behörighet** (`USER`, `ADMIN`). Endast aktiva konton kan logga in. Studenter kan inte vara administratörer.
+ 
+| Område | Läsa | Skapa, ändra, ta bort |
+| ------ | ---- | --------------------- |
+| Inloggning och lösenordsåterställning (`/api/auth/**`) | Alla | Alla |
+| Väder, bussavgångar, publika nyheter, dagens klassrum | Alla (publikt) | |
+| Egen profil (`/api/users/me`) | Inloggad | Inloggad |
+| Användare (`/api/users`) | Inloggad. Administratörer ser även status och inaktiva användare. | Endast ADMIN |
+| Nyheter (`/api/news`) | Inloggad | Endast ADMIN |
+| Program, klasser och klassrum | Inloggad | Endast ADMIN |
+| Scheman och avvikelser | Inloggad | ADMIN och lärare |
+ 
+## Testa återställning av lösenord
+ 
+Funktionen "Glömt lösenord?" använder en **simulerad mejlsändning**. Ingen e-post skickas på riktigt. I stället skrivs återställningslänken ut i backendens konsol.
+ 
+1. Starta backend och frontend.
+2. Gå till `http://localhost:5173/login` och klicka på **Glömt lösenord?**.
+3. Ange e-postadressen till ett aktivt konto och skicka in.
+4. Leta i backendens terminal efter en rad som börjar med `Återställningslänk för ...` och kopiera länken.
+5. Öppna länken i webbläsaren, välj ett nytt lösenord (minst 12 tecken) och logga in med det.
+Bra att veta:
+ 
+- Länken gäller en gång. Giltighetstiden styrs av `password-reset.expiration-minutes` i `application.properties` (för närvarande 10 minuter).
+- Om du begär en ny länk slutar den förra att fungera.
+- Länkens adress byggs från `app.frontend-url` (som standard `http://localhost:5173`). Ändra den om frontend körs på en annan adress.
+- Av säkerhetsskäl visas alltid samma bekräftelse, oavsett om e-postadressen finns eller inte. Om kontot inte finns eller inte är aktivt loggas ingen länk.
+- Funktionen är inte produktionsklar, eftersom en riktig användare inte kan nå backendens konsol. Riktig mejlsändning är en framtida förbättring.
+## Felsökning
+ 
+| Problem | Trolig orsak och lösning |
+| ------- | ------------------------ |
+| `Public Key Retrieval is not allowed` | Lägg till `?allowPublicKeyRetrieval=true` sist i `spring.datasource.url`. |
+| Backend startar inte och nämner en tabell eller kolumn | Schemat är inte importerat eller är gammalt. Kör om `docs/schema.sql` på en tom databas. |
+| `Could not resolve placeholder 'JWT_SECRET'` | `application-local.properties` saknas eller saknar `JWT_SECRET`. |
+| Fel vid import av `schema.sql` | Kontrollera att du kör MySQL 8. |
+| Inloggningen misslyckas | Kontrollera att `docs/seed-demo.sql` är importerad och att du använder rätt demokonto. |
+| `npm` känns igen inte | Installera Node.js och kontrollera att du står i `frontend`-mappen. |
 
 ## Dokumentation
 
-| Dokument | Innehåll |
-|---|---|
-| [Gruppkontrakt](docs/gruppkontrakt.md) | Hur vi samarbetar |
-| [Definition of Done](docs/definition-of-done.md) | När en story räknas som klar |
-| [MVP](docs/mvp.md) | Vad som ingår i första versionen |
-| [Databasschema](docs/databasschema.md) | Tabeller och relationer |
-| [Beslutslogg](docs/beslutslogg.md) | Viktiga beslut och varför |
-| [Sprintar](docs/sprintar/) | Planning, standups, review och retro per sprint |
-| [Individuella reflektioner](docs/reflektioner/) | En per person, lämnas in vecka 8 |
+| Dokument                                         | Innehåll                                        |
+| ------------------------------------------------ | ----------------------------------------------- |
+| [Gruppkontrakt](docs/gruppkontrakt.md)           | Hur vi samarbetar                               |
+| [Definition of Done](docs/definition-of-done.md) | När en story räknas som klar                    |
+| [MVP](docs/mvp.md)                               | Vad som ingår i första versionen                |
+| [Databasschema](docs/databasschema.md)           | Tabeller, relationer, index och regler          |
+| [Beslutslogg](docs/beslutslogg.md)               | Viktiga beslut och varför                       |
+| [Sprintar](docs/sprintar/)                       | Planning, standups, review och retro per sprint |
+| [Individuella reflektioner](docs/reflektioner/)  | En per person, lämnas in vecka 8                |
 
 ## Board
 
-<!-- Länk till ert projekt i GitHub Projects. -->
-
-[Länk till boarden]()
+[Länk till boarden](https://github.com/orgs/TH-SuperTeam/projects/1) `TODO: lägg in länk till GitHub Projects`
