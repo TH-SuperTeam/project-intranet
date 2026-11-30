@@ -8,6 +8,18 @@
     box-sizing: border-box;
 }
 
+.title {
+    margin-bottom: 2rem;
+    color: var(--color-text-primary);
+    font-size: 1.75rem;
+    font-weight: 600;
+}
+
+.header {
+    max-width: 600px;
+    margin: 0 auto 2rem;
+}
+
 /* ===== PAGE HEADER ===== */
 
 .pageHeader {
