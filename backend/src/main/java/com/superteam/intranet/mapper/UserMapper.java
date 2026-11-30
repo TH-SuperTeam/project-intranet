@@ -43,10 +43,12 @@ public class UserMapper {
                 user.getAccessRole(),
                 user.getStatus(),
                 getSchool(user),
+                getProgramActive(user),
                 getProgramId(user),
                 getProgramName(user),
                 getClassId(user),
-                getClassName(user)
+                getClassName(user),
+                getClassActive(user)
         );
     }
 
