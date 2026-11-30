@@ -121,7 +121,7 @@ const CreateUsersPage = () => {
                 classId: userType === UserType.STUDENT ? classId : null,
             },
             {
-                onError: (error) => {
+                onError: error => {
                     setValidationError(error.message);
                 },
             },
@@ -132,7 +132,7 @@ const CreateUsersPage = () => {
         <section className={styles.usersSection}>
             <div className={styles.header}>
                 <BackLink to="/users" />
-                <h1>Skapa ny användare</h1>
+                <h1 className={styles.title}>Skapa ny användare</h1>
             </div>
             <UsersForm
                 firstName={firstName}
