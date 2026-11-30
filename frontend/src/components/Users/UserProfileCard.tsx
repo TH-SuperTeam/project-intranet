@@ -14,6 +14,7 @@ import styles from "./UserProfileCard.module.css";
 import UserBadges from "../common/UserBadges";
 import EditButton from "../common/EditButton";
 import AdminEditUserForm from "./AdminEditUserForm";
+import CopyEmailButton from "../common/CopyEmailButton";
 
 interface UserProfileCardProps {
     profile: UserProfile;
@@ -145,6 +146,8 @@ const UserProfileCard = ({ profile }: UserProfileCardProps) => {
                             school={profile.school}
                             programName={profile.programName}
                             className={profile.className}
+                            programActive={profile.programActive}
+                            classActive={profile.classActive}
                         />
                     </div>
 
@@ -273,9 +276,14 @@ const UserProfileCard = ({ profile }: UserProfileCardProps) => {
                                 <Mail size={19} />
                                 <div>
                                     <span>E-postadress</span>
-                                    <a href={`mailto:${profile.email}`}>
-                                        {profile.email}
-                                    </a>
+                                    <div className={styles.profileEmailRow}>
+                                        <a href={`mailto:${profile.email}`}>
+                                            {profile.email}
+                                        </a>
+                                        <CopyEmailButton
+                                            email={profile.email}
+                                        />
+                                    </div>
                                 </div>
                             </div>
                         </div>

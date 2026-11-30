@@ -310,6 +310,11 @@
     pointer-events: none;
 }
 
+/* Dölj Edges inbyggda lösenordsikon */
+input[type="password"]::-ms-reveal {
+    display: none;
+}
+
 .input {
     width: 100%;
     min-height: 2.875rem;
@@ -364,6 +369,26 @@
     height: 1.25rem;
 }
 
+/* ===== FORGOT PASSWORD LINK ===== */
+
+.forgotLink {
+    align-self: flex-end;
+    color: var(--color-secondary-dark);
+    font-size: 0.875rem;
+    font-weight: 500;
+    text-decoration: none;
+}
+
+.forgotLink:hover {
+    text-decoration: underline;
+}
+
+.forgotLink:focus-visible {
+    border-radius: 0.25rem;
+    outline: 2px solid var(--color-primary-hover);
+    outline-offset: 2px;
+}
+
 /* ===== FEEDBACK ===== */
 
 .errorMessage {
@@ -398,6 +423,13 @@
     font-size: 0.875rem;
     font-weight: 500;
     text-align: center;
+}
+
+/* ===== AUTH PAGES (forgot/reset password) ===== */
+
+.formSection.authPage {
+    min-height: 100vh;
+    min-height: 100dvh;
 }
 
 /* ===== RESPONSIVE ===== */

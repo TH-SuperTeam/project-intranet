@@ -18,8 +18,11 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.server.ResponseStatusException;
-
-import java.util.List;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
+import com.superteam.intranet.model.SchoolName;
+import java.util.Objects;
 
 @Service
 public class UserService {
@@ -59,6 +62,8 @@ public class UserService {
                 request.programId(),
                 request.classId()
         );
+
+        validateActiveEducation(education);
 
         User user = new User();
 
@@ -181,6 +186,24 @@ public class UserService {
                 request.programId(),
                 request.classId()
         );
+
+        Long currentProgramId = user.getProgram() != null
+                ? user.getProgram().getId()
+                : null;
+
+        Long currentClassId = user.getSchoolClass() != null
+                ? user.getSchoolClass().getId()
+                : null;
+
+        boolean programChanged =
+                !Objects.equals(currentProgramId, request.programId());
+
+        boolean classChanged =
+                !Objects.equals(currentClassId, request.classId());
+
+        if (programChanged || classChanged) {
+            validateActiveEducation(education);
+        }
 
         user.setProgram(education.program());
         user.setSchoolClass(education.schoolClass());
@@ -315,29 +338,58 @@ public class UserService {
     return userMapper.toResponse(updatedUser);
  }
 
+
     @Transactional(readOnly = true)
-    public List<?> getUsers(String search, Long userId) {
+    public Page<?> getUsers(
+            String search,
+            SchoolName school,
+            Long programId,
+            Long classId,
+            UserStatus status,
+            UserType userType,
+            int page,
+            int size,
+            Long userId) {
+
         String term = (search == null) ? "" : search.trim();
 
         User currentUser = userRepository.findById(userId)
-                .orElseThrow(() -> new RuntimeException(
+                .orElseThrow(() -> new ResponseStatusException(
+                        HttpStatus.NOT_FOUND,
                         "Användaren hittades inte."
                 ));
 
-        List<User> users = currentUser.getAccessRole() == AccessRole.ADMIN
-                ? userRepository.searchUsers(term)
-                : userRepository.searchActiveUsers(term);
+        // Begränsa sidnummer och sidstorlek
+        int safePage = Math.max(page, 0);
+        int safeSize = Math.clamp(size, 1, 100);
 
-        if (currentUser.getAccessRole() == AccessRole.ADMIN) {
-            return users.stream()
-                    .map(userMapper::toListResponse)
-                    .toList();
-        } else {
-            return users.stream()
-                    .map(userMapper::toPublicUserResponse)
-                    .toList();
+        Pageable pageable = PageRequest.of(safePage, safeSize);
+
+        boolean isAdmin =
+                currentUser.getAccessRole() == AccessRole.ADMIN;
+
+        if (isAdmin) {
+            return userRepository.searchUsers(
+                    term,
+                    school,
+                    programId,
+                    classId,
+                    status,
+                    userType,
+                    pageable
+            ).map(userMapper::toListResponse);
         }
+
+        return userRepository.searchActiveUsers(
+                term,
+                school,
+                programId,
+                classId,
+                userType,
+                pageable
+        ).map(userMapper::toPublicUserResponse);
     }
+
 
     private void validateAccessRole(UserType userType, AccessRole accessRole) {
     if (userType == UserType.STUDENT
@@ -353,6 +405,24 @@ public class UserService {
             Program program,
             SchoolClass schoolClass
     ) {}
+
+    private void validateActiveEducation(EducationSelection education) {
+        if (!education.program().isActive()) {
+            throw new ResponseStatusException(
+                    HttpStatus.CONFLICT,
+                    "Det valda programmet är arkiverat."
+            );
+        }
+
+        SchoolClass schoolClass = education.schoolClass();
+
+        if (schoolClass != null && !schoolClass.isActive()) {
+            throw new ResponseStatusException(
+                    HttpStatus.CONFLICT,
+                    "Den valda klassen är arkiverad."
+            );
+        }
+    }
 
     private EducationSelection validateEducation(
             UserType userType,

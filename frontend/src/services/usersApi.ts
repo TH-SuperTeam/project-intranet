@@ -9,6 +9,7 @@ import type { UserProfile } from "../types/UserProfile";
 import type { AccessRole } from "../types/AccessRole";
 import type { ChangePasswordRequest } from "../types/ChangePasswordRequest";
 import type { AdminUpdateUserRequest } from "../types/AdminUpdateUserRequest";
+import type { GetUsersParams } from "../types/GetUsersParams";
 
 export const createUser = async (user: CreateUserRequest) => {
     const res = await apiFetch("/api/users", {
@@ -20,7 +21,12 @@ export const createUser = async (user: CreateUserRequest) => {
     });
 
     if (res.status === 409) {
-        throw new Error("E-postadressen används redan av ett annat konto.");
+        const errorBody = await res.json().catch(() => null);
+
+        throw new Error(
+            errorBody?.message ||
+                "Användaren kunde inte skapas på grund av en konflikt.",
+        );
     }
 
     if (res.status === 403) {
@@ -34,10 +40,35 @@ export const createUser = async (user: CreateUserRequest) => {
     return res.json();
 };
 
-export const getUsers = async (
-    search: string,
-): Promise<(User | PublicUser)[]> => {
-    const params = new URLSearchParams({ search });
+export interface PaginatedUsers {
+    content: (User | PublicUser)[];
+    totalElements: number;
+    totalPages: number;
+    number: number;
+    size: number;
+    first: boolean;
+    last: boolean;
+}
+
+export const getUsers = async ({
+    search,
+    page,
+    size,
+    filters,
+}: GetUsersParams): Promise<PaginatedUsers> => {
+    const params = new URLSearchParams({
+        search,
+        page: page.toString(),
+        size: size.toString(),
+    });
+
+    if (filters.school != null) params.set("school", filters.school);
+    if (filters.programId != null)
+        params.set("programId", filters.programId.toString());
+    if (filters.classId != null)
+        params.set("classId", filters.classId.toString());
+    if (filters.status != null) params.set("status", filters.status);
+    if (filters.userType != null) params.set("userType", filters.userType);
 
     const res = await apiFetch(`/api/users?${params.toString()}`);
 
@@ -128,7 +159,12 @@ export const updateMyProfile = async (
     });
 
     if (res.status === 409) {
-        throw new Error("E-postadressen används redan av ett annat konto.");
+        const errorBody = await res.json().catch(() => null);
+
+        throw new Error(
+            errorBody?.message ||
+                "Ändringen kunde inte sparas på grund av en konflikt.",
+        );
     }
 
     if (res.status === 400) {

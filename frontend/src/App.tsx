@@ -16,7 +16,12 @@ import MainLayout from "./layouts/MainLayout";
 import PublicDashboardPage from "./pages/PublicDashboardPage";
 import MyProfilePage from "./pages/MyProfilePage";
 import UserProfilePage from "./pages/UserProfilePage";
+import EducationPage from "./pages/EducationPage";
+import SchedulePage from "./pages/SchedulePage";
 import ThemeManager from "./components/auth/ThemeManager";
+import ForgotPasswordPage from "./pages/ForgotPasswordPage";
+import ResetPasswordPage from "./pages/ResetPasswordPage";
+import NotFoundPage from "./pages/errors/NotFoundPage";
 
 function App() {
     return (
@@ -30,8 +35,18 @@ function App() {
                             path="/public"
                             element={<PublicDashboardPage />}
                         />
+                        <Route
+                            path="/login/forgot-password"
+                            element={<ForgotPasswordPage />}
+                        />
+                        <Route
+                            path="/reset-password"
+                            element={<ResetPasswordPage />}
+                        />
 
                         <Route element={<ProtectedRoute />}>
+                            <Route path="*" element={<NotFoundPage />} />
+
                             {/* All authenticated users */}
                             <Route element={<MainLayout />}>
                                 <Route
@@ -52,6 +67,10 @@ function App() {
                                     path="/users/:id"
                                     element={<UserProfilePage />}
                                 />
+                                <Route
+                                    path="/schedule"
+                                    element={<SchedulePage />}
+                                />
 
                                 {/* Admin only */}
                                 <Route element={<AdminRoute />}>
@@ -66,6 +85,10 @@ function App() {
                                     <Route
                                         path="/users/create"
                                         element={<CreateUsersPage />}
+                                    />
+                                    <Route
+                                        path="/admin/education"
+                                        element={<EducationPage />}
                                     />
                                 </Route>
                             </Route>

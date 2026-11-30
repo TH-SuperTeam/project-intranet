@@ -5,6 +5,7 @@ import type { TargetAudience } from "../../types/TargetAudience"
 import styles from "./Widgets.module.css"
 import NewsImage from "../common/NewsImage"
 import { ListSkeleton } from "../Loaders/Skeletons/ListSkeleton"
+import ErrorState from "../errors/ErrorState"
 
 interface NewsWidgetProps {
   audience: TargetAudience
@@ -20,7 +21,7 @@ const NewsWidget = ({ audience }: NewsWidgetProps) => {
   if (isError) {
     return (
       <section className={styles.newsWidget}>
-        <p role="alert">Det gick inte att ladda nyheterna.</p>
+        <ErrorState resource="nyheterna" />
       </section>
     )
   }
@@ -47,7 +48,7 @@ const NewsWidget = ({ audience }: NewsWidgetProps) => {
         <ul className={styles.newsList}>
           {latestNews.map((item) => (
             <li key={item.id}>
-              <Link to={`/news/${item.id}`} className={styles.newsItem}>
+              <Link to={`/news/${item.id}`} state={{ from: "/dashboard" }} className={styles.newsItem}>
                 <NewsImage src={item.newsImageUrl} className={styles.newsWidgetImage} />
                 <div className={styles.newsContent}>
                   <h3>{item.title}</h3>

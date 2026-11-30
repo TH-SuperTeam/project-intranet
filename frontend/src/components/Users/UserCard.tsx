@@ -6,6 +6,7 @@ import type { PublicUser } from "../../types/PublicUser";
 import { useAuth } from "../../hooks/useAuth";
 import UserAvatar from "../common/UserAvatar";
 import UserBadges from "../common/UserBadges";
+import CopyEmailButton from "../common/CopyEmailButton";
 
 interface UserCardProps {
     user: User | PublicUser;
@@ -32,24 +33,34 @@ const UserCard = ({ user }: UserCardProps) => {
 
     return (
         <li className={styles.userCard}>
-            <Link to={profilePath} className={styles.userProfileLink}>
-                <UserAvatar size={48} profileImageUrl={user.profileImageUrl} />
-
-                <div className={styles.userInfo}>
-                    <h3 className={styles.userName}>
-                        {user.firstName} {user.lastName}
-                    </h3>
-
-                    <p className={styles.userEmail}>{user.email}</p>
-
-                    <UserBadges
-                        userType={user.userType}
-                        school={user.school}
-                        programName={user.programName}
-                        className={user.className}
+            <div className={styles.userInfoContainer}>
+                <Link to={profilePath} className={styles.userProfileLink}>
+                    <UserAvatar
+                        size={48}
+                        profileImageUrl={user.profileImageUrl}
                     />
+
+                    <div className={styles.userInfo}>
+                        <h3 className={styles.userName}>
+                            {user.firstName} {user.lastName}
+                        </h3>
+
+                        <UserBadges
+                            userType={user.userType}
+                            school={user.school}
+                            programName={user.programName}
+                            className={user.className}
+                            programActive={user.programActive}
+                            classActive={user.classActive}
+                        />
+                    </div>
+                </Link>
+
+                <div className={styles.emailRow}>
+                    <span className={styles.userEmail}>{user.email}</span>
+                    <CopyEmailButton email={user.email} />
                 </div>
-            </Link>
+            </div>
 
             <div className={styles.userBadges}>
                 {"accessRole" in user && user.accessRole === "ADMIN" && (

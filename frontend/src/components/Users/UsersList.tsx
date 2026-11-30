@@ -3,6 +3,7 @@ import type { User } from "../../types/User"
 import UserCard from "./UserCard"
 import styles from "./Users.module.css"
 import { ListSkeleton } from "../Loaders/Skeletons/ListSkeleton"
+import ErrorState from "../errors/ErrorState"
 
 interface UserListProps {
   users: (User | PublicUser)[]
@@ -17,11 +18,7 @@ const UsersList = ({ users, isPending, isError, hasActiveFilters }: UserListProp
   }
 
   if (isError) {
-    return (
-      <div className={styles.errorState} role="alert">
-        Det gick inte att ladda användarna.
-      </div>
-    )
+    return <ErrorState resource="användarna" />
   }
 
   if (users.length === 0) {
@@ -30,7 +27,7 @@ const UsersList = ({ users, isPending, isError, hasActiveFilters }: UserListProp
         <h3>{hasActiveFilters ? "Inga matchande användare" : "Inga användare att visa"}</h3>
         <p>
           {hasActiveFilters
-            ? "Det finns inga användare som matchar din sökning."
+            ? "Det finns inga användare som matchar din sökning eller filtrering."
             : "Det finns inga användare att visa just nu."}
         </p>
       </div>

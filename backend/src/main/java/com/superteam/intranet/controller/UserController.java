@@ -1,12 +1,17 @@
 package com.superteam.intranet.controller;
 
 import com.superteam.intranet.dto.*;
+import com.superteam.intranet.model.UserType;
 import com.superteam.intranet.service.UserService;
 import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.security.core.Authentication;
+import com.superteam.intranet.model.UserStatus;
+import org.springframework.data.domain.Page;
+import com.superteam.intranet.model.SchoolName;
+import org.springframework.data.domain.Page;
 
 import java.util.List;
 
@@ -124,12 +129,34 @@ public UserResponse updateUserRole(
     return userService.updateUserRole(id, request, currentUserId);
 }
 
+
     @GetMapping
-    public ResponseEntity<List<?>> getUsers(
-            @RequestParam(required = false) String search, Authentication authentication) {
+    public ResponseEntity<Page<?>> getUsers(
+            @RequestParam(required = false) String search,
+            @RequestParam(required = false) SchoolName school,
+            @RequestParam(required = false) Long programId,
+            @RequestParam(required = false) Long classId,
+            @RequestParam(required = false) UserStatus status,
+            @RequestParam(required = false) UserType userType,
+            @RequestParam(defaultValue = "0") int page,
+            @RequestParam(defaultValue = "10") int size,
+            Authentication authentication) {
 
         Long userId = (Long) authentication.getPrincipal();
 
-        return ResponseEntity.ok(userService.getUsers(search, userId));
+        return ResponseEntity.ok(
+                userService.getUsers(
+                        search,
+                        school,
+                        programId,
+                        classId,
+                        status,
+                        userType,
+                        page,
+                        size,
+                        userId
+                )
+        );
     }
+
 }

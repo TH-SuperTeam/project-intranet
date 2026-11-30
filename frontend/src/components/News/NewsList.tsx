@@ -2,8 +2,10 @@ import NewsCard from "./NewsCard"
 import type { TargetAudience } from "../../types/TargetAudience"
 import styles from "./News.module.css"
 import { useNews } from "../../hooks/NewsHooks/useNews"
-import { useState } from "react"
+import { useSearchParams } from "react-router-dom"
+import Pagination from "../common/Pagination"
 import { ListSkeleton } from "../Loaders/Skeletons/ListSkeleton"
+import ErrorState from "../errors/ErrorState"
 
 type NewsListProps = {
   audience: TargetAudience
@@ -11,11 +13,25 @@ type NewsListProps = {
 }
 
 const NewsList = ({ audience, search }: NewsListProps) => {
-  return <PaginatedNewsList key={search} audience={audience} search={search} />
-}
+  const [searchParams, setSearchParams] = useSearchParams()
 
-const PaginatedNewsList = ({ audience, search }: NewsListProps) => {
-  const [page, setPage] = useState(0)
+  // Hämtar och validerar sidnumret från URL:en
+  const pageParam = Number(searchParams.get("page") ?? "0")
+  const page = Number.isSafeInteger(pageParam) && pageParam >= 0 ? pageParam : 0
+
+  // Uppdaterar sidnumret och behåller övriga URL-parametrar
+  const handlePageChange = (newPage: number) => {
+    setSearchParams((previous) => {
+      const params = new URLSearchParams(previous)
+
+      if (newPage === 0) {
+        params.delete("page")
+      } else {
+        params.set("page", String(newPage))
+      }
+      return params
+    })
+  }
 
   const { data: news, isPending, isError } = useNews({ audience, page, search })
 
@@ -24,11 +40,7 @@ const PaginatedNewsList = ({ audience, search }: NewsListProps) => {
   }
 
   if (isError) {
-    return (
-      <div className={styles.errorState} role="alert">
-        Det gick inte att ladda nyheterna.
-      </div>
-    )
+    return <ErrorState resource="nyheterna" />
   }
 
   if (news.content.length === 0) {
@@ -49,9 +61,6 @@ const PaginatedNewsList = ({ audience, search }: NewsListProps) => {
     )
   }
 
-  const totalPages = news.totalPages
-  const currentPage = news.number
-
   return (
     <>
       <ul className={styles.newsList}>
@@ -60,25 +69,12 @@ const PaginatedNewsList = ({ audience, search }: NewsListProps) => {
         ))}
       </ul>
 
-      <nav className={styles.pagination} aria-label="Nyhetssidor">
-        <button type="button" disabled={currentPage === 0} onClick={() => setPage(currentPage - 1)}>
-          Föregående
-        </button>
-
-        {Array.from({ length: totalPages }, (_, index) => (
-          <button
-            key={index}
-            type="button"
-            onClick={() => setPage(index)}
-            aria-current={currentPage === index ? "page" : undefined}>
-            {index + 1}
-          </button>
-        ))}
-
-        <button type="button" disabled={currentPage >= totalPages - 1} onClick={() => setPage(currentPage + 1)}>
-          Nästa
-        </button>
-      </nav>
+      <Pagination
+        currentPage={news.number}
+        totalPages={news.totalPages}
+        onPageChange={handlePageChange}
+        ariaLabel="Nyhetssidor"
+      />
     </>
   )
 }
