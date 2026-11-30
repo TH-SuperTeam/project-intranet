@@ -252,4 +252,4 @@ Bra att veta:
 
 ## Board
 
-[Länk till boarden](https://github.com/orgs/TH-SuperTeam/projects/1) `TODO: lägg in länk till GitHub Projects`
+[Länk till boarden](https://github.com/orgs/TH-SuperTeam/projects/1)
