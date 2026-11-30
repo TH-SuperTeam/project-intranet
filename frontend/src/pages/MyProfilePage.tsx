@@ -14,6 +14,7 @@ import styles from "./MyProfilePage.module.css";
 import UserBadges from "../components/common/UserBadges";
 import { ProfileSkeleton } from "../components/Loaders/Skeletons/ProfileSkeleton";
 import UserAvatar from "../components/common/UserAvatar";
+import ErrorState from "../components/errors/ErrorState";
 
 // Reusable password visibility button
 type PasswordToggleProps = {
@@ -250,9 +251,7 @@ const MyProfilePage = () => {
     if (isError || !profile) {
         return (
             <section className={styles.profilePage}>
-                <div className={styles.errorMessage}>
-                    Kunde inte hämta din profil. Försök igen senare.
-                </div>
+                <ErrorState resource="profilen" />
             </section>
         );
     }
