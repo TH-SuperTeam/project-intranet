@@ -1,6 +1,6 @@
 # Project Intranet
 
-Ett webbaserat intranät för studenter och personal på Teknikhögskolan och Vårdyrkeshögskolan (Kalkstensvägen 3A i Lund). Användare kan hantera profiler, läsa nyheter, se scheman och ta del av relevant information via en gemensam dashboard. Projektet utvecklas med Java/Spring Boot och React/TypeScript enligt Scrum.
+Ett webbaserat intranät för studenter och personal på Teknikhögskolan och Vårdyrkeshögskolan. Användare kan hantera profiler, läsa nyheter, se scheman och ta del av relevant information via en gemensam dashboard. Projektet utvecklas med Java/Spring Boot och React/TypeScript enligt Scrum.
 
 ## Innehåll
 
@@ -20,21 +20,38 @@ Ett webbaserat intranät för studenter och personal på Teknikhögskolan och V�
 
 | Namn             | GitHub |
 | ---------------- | ------ |
-| Inna Kuljanac    |        |
-| Caroline Enggren |        |
-| Josefine Asplund |        |
-| Sofie Törnqvist  |        |
-| Mette Karlsson   |        |
+| Inna Kuljanac    |    https://github.com/InnaKuljanac    |
+| Caroline Enggren |    https://github.com/CarolineEnggren    |
+| Josefine Asplund |    https://github.com/JosefineAsplund    |
+| Sofie Törnqvist  |    https://github.com/SofieTornqvist    |
+| Mette Karlsson   |    https://github.com/mettekarlsson    |
 
 ## Teknik
 
-<!-- Frontend, backend, databas och eventuella större bibliotek. Motivera valet i docs/beslutslogg.md. -->
+| Del              | Teknik                                                              |
+| ---------------- | ------------------------------------------------------------------- |
+| Frontend         | TypeScript, React, Vite, React Router, TanStack Query, Tailwind CSS |
+| Backend          | Java 21, Spring Boot, Spring Security (JWT), Spring Data JPA        |
+| Databas          | MySQL 8                                                             |
+| Externa tjänster | SMHI (väder), Trafiklab (bussavgångar)                              |
 
-| Del      | Teknik            |
-| -------- | ----------------- |
-| Frontend | TypeScript, React |
-| Backend  | Java, Spring Boot |
-| Databas  |                   |
+Projektet består av tre mappar i roten:
+
+```text
+backend/   Spring Boot-applikationen (API)
+frontend/  React-applikationen
+docs/      Dokumentation, databasschema, demodata och sprintar
+```
+
+## Funktioner
+
+- **Inloggning** med JWT och återställning av glömt lösenord
+- **Nyheter** med målgrupper (studenter, lärare, publik dashboard) och bilder
+- **Användare** med sökning, filter (skola, program, klass, status) och sidindelning
+- **Profiler** där användaren kan redigera sina egna uppgifter och byta lösenord
+- **Utbildningar** (skolor, program och klasser), som administratörer hanterar
+- **Scheman** per klass med veckoschema och avvikelser (inställt, ändrad tid, extra sal)
+- **Dashboard och publik dashboard** med widgets för väder (SMHI), bussavgångar (Trafiklab), nyheter och lediga klassrum
 
 ## Kom igång
 
@@ -65,7 +82,8 @@ mysql -u root -p school_intranet -e "source docs/seed-demo.sql"
 
 - `docs/schema.sql` skapar alla tabeller.
 - `docs/seed-demo.sql` lägger in skolor, utbildningar, klasser, scheman, nyheter och [demokonton](#demokonton).
-  Du kan också köra filerna i MySQL Workbench via _File → Run SQL Script_.
+
+Du kan också köra filerna i MySQL Workbench via *File → Run SQL Script*.
 
 **Viktigt:** `seed-demo.sql` innehåller konton med kända lösenord och är **endast till för lokal körning**. Kör den aldrig mot en delad eller riktig databas.
 
@@ -103,41 +121,17 @@ $rng.GetBytes($bytes)
 $rng.Dispose()
 ```
 
-Kommandot genererar en slumpmässig nyckel på 32 bytes, kodad i Base64.
+Klistra in resultatet som `JWT_SECRET` i `application-local.properties`. Hur länge en token gäller styrs av `jwt.expiration` i `application.properties` (standard 1 timme).
 
-Kopiera resultatet och använd det i nästa steg på samma sätt som med OpenSSL.
+### 5. Trafiklab-nyckel (valfritt)
 
-#### 2. Konfigurera JWT-nyckeln lokalt
+Bussavgångarna hämtas från Trafiklabs Realtime API.
 
-JWT-konfigurationen finns i backendens:
-
-`backend/src/main/resources/application.properties`
-
-Där finns följande inställningar:
-
-```properties
-# JWT configuration
-jwt.secret=${JWT_SECRET}
-jwt.expiration=3600000
-```
-
-- `jwt.secret` hämtar JWT-nyckeln från en lokal miljövariabel som heter `JWT_SECRET`.
-- `jwt.expiration` anger hur länge en JWT-token är giltig, i millisekunder.
-
-Standardinställningen är `3600000`, vilket motsvarar **1 timme**.
-
-I din fil `backend/src/main/resources/application-local.properties` lägger du till `JWT_SECRET=DIN_JWT_NYCKEL_123456`
-
-### 4. Konfigurera Trafiklab API
-
-Transportwidgeten använder Trafiklabs API för att hämta aktuella bussavgångar.
-
-Varje utvecklare utanför projektgruppen behöver skapa en egen API-nyckel via [Trafiklab](https://www.trafiklab.se/).
-
-1. Skapa ett konto på Trafiklab.
+1. Skapa ett konto på [Trafiklab](https://www.trafiklab.se/).
 2. Skapa ett projekt och aktivera Realtime API.
 3. Generera en API-nyckel och lägg den som `TRAFIKLAB_API_KEY` i `application-local.properties`.
-   `TODO: verifiera om appen startar med ett påhittat värde, och beskriv vad som visas i bussvidgeten utan riktig nyckel.`
+
+`TODO: verifiera om appen startar med ett påhittat värde, och beskriv vad som visas i bussvidgeten utan riktig nyckel.`
 
 Vädret hämtas från SMHI och kräver ingen nyckel.
 
@@ -186,20 +180,20 @@ CORS är konfigurerat för `http://localhost:5173`. Ändrar du frontendens port 
 
 Alla demokonton har samma lösenord: `Demo-losenord-123`
 
-| Roll                         | E-post                   | Kan                                                           |
-| ---------------------------- | ------------------------ | ------------------------------------------------------------- |
-| Administratör (lärare)       | `admin@example.com`      | Allt, inklusive att skapa användare, nyheter och utbildningar |
-| Lärare                       | `larare@example.com`     | Läsa, samt hantera scheman                                    |
-| Student (Teknikhögskolan)    | `student.th@example.com` | Läsa                                                          |
-| Student (Vårdyrkeshögskolan) | `student.vh@example.com` | Läsa                                                          |
+| Roll | E-post | Kan |
+| ---- | ------ | --- |
+| Administratör (lärare) | `admin@example.com` | Allt, inklusive att skapa användare, nyheter och utbildningar |
+| Lärare | `larare@example.com` | Läsa, samt hantera scheman |
+| Student (Teknikhögskolan) | `student.th@example.com` | Läsa |
+| Student (Vårdyrkeshögskolan) | `student.vh@example.com` | Läsa |
 
 ## Databas
 
 Schemat (tabeller, relationer, index och regler) beskrivs i [Databasschema](docs/databasschema.md). Själva SQL-filerna finns i `docs/`:
 
-| Fil                  | Innehåll                   |
-| -------------------- | -------------------------- |
-| `docs/schema.sql`    | Tabellstruktur, ingen data |
+| Fil | Innehåll |
+| --- | -------- |
+| `docs/schema.sql` | Tabellstruktur, ingen data |
 | `docs/seed-demo.sql` | Demodata för lokal körning |
 
 Att tänka på:
@@ -211,15 +205,15 @@ Att tänka på:
 
 Användare har en **typ** (`STUDENT`, `TEACHER`) och en **behörighet** (`USER`, `ADMIN`). Endast aktiva konton kan logga in. Studenter kan inte vara administratörer.
 
-| Område                                                 | Läsa                                                              | Skapa, ändra, ta bort |
-| ------------------------------------------------------ | ----------------------------------------------------------------- | --------------------- |
-| Inloggning och lösenordsåterställning (`/api/auth/**`) | Alla                                                              | Alla                  |
-| Väder, bussavgångar, publika nyheter, dagens klassrum  | Alla (publikt)                                                    |                       |
-| Egen profil (`/api/users/me`)                          | Inloggad                                                          | Inloggad              |
-| Användare (`/api/users`)                               | Inloggad. Administratörer ser även status och inaktiva användare. | Endast ADMIN          |
-| Nyheter (`/api/news`)                                  | Inloggad                                                          | Endast ADMIN          |
-| Program, klasser och klassrum                          | Inloggad                                                          | Endast ADMIN          |
-| Scheman och avvikelser                                 | Inloggad                                                          | ADMIN och lärare      |
+| Område | Läsa | Skapa, ändra, ta bort |
+| ------ | ---- | --------------------- |
+| Inloggning och lösenordsåterställning (`/api/auth/**`) | Alla | Alla |
+| Väder, bussavgångar, publika nyheter, dagens klassrum | Alla (publikt) | |
+| Egen profil (`/api/users/me`) | Inloggad | Inloggad |
+| Användare (`/api/users`) | Inloggad. Administratörer ser även status och inaktiva användare. | Endast ADMIN |
+| Nyheter (`/api/news`) | Inloggad | Endast ADMIN |
+| Program, klasser och klassrum | Inloggad | Endast ADMIN |
+| Scheman och avvikelser | Inloggad | ADMIN och lärare |
 
 ## Testa återställning av lösenord
 
@@ -230,7 +224,8 @@ Funktionen "Glömt lösenord?" använder en **simulerad mejlsändning**. Ingen e
 3. Ange e-postadressen till ett aktivt konto och skicka in.
 4. Leta i backendens terminal efter en rad som börjar med `Återställningslänk för ...` och kopiera länken.
 5. Öppna länken i webbläsaren, välj ett nytt lösenord (minst 12 tecken) och logga in med det.
-   Bra att veta:
+
+Bra att veta:
 
 - Länken gäller en gång. Giltighetstiden styrs av `password-reset.expiration-minutes` i `application.properties` (för närvarande 10 minuter).
 - Om du begär en ny länk slutar den förra att fungera.
@@ -240,14 +235,14 @@ Funktionen "Glömt lösenord?" använder en **simulerad mejlsändning**. Ingen e
 
 ## Felsökning
 
-| Problem                                                | Trolig orsak och lösning                                                                 |
-| ------------------------------------------------------ | ---------------------------------------------------------------------------------------- |
-| `Public Key Retrieval is not allowed`                  | Lägg till `?allowPublicKeyRetrieval=true` sist i `spring.datasource.url`.                |
+| Problem | Trolig orsak och lösning |
+| ------- | ------------------------ |
+| `Public Key Retrieval is not allowed` | Lägg till `?allowPublicKeyRetrieval=true` sist i `spring.datasource.url`. |
 | Backend startar inte och nämner en tabell eller kolumn | Schemat är inte importerat eller är gammalt. Kör om `docs/schema.sql` på en tom databas. |
-| `Could not resolve placeholder 'JWT_SECRET'`           | `application-local.properties` saknas eller saknar `JWT_SECRET`.                         |
-| Fel vid import av `schema.sql`                         | Kontrollera att du kör MySQL 8.                                                          |
-| Inloggningen misslyckas                                | Kontrollera att `docs/seed-demo.sql` är importerad och att du använder rätt demokonto.   |
-| `npm` känns igen inte                                  | Installera Node.js och kontrollera att du står i `frontend`-mappen.                      |
+| `Could not resolve placeholder 'JWT_SECRET'` | `application-local.properties` saknas eller saknar `JWT_SECRET`. |
+| Fel vid import av `schema.sql` | Kontrollera att du kör MySQL 8. |
+| Inloggningen misslyckas | Kontrollera att `docs/seed-demo.sql` är importerad och att du använder rätt demokonto. |
+| `npm` känns igen inte | Installera Node.js och kontrollera att du står i `frontend`-mappen. |
 
 ## Dokumentation
 
@@ -256,10 +251,9 @@ Funktionen "Glömt lösenord?" använder en **simulerad mejlsändning**. Ingen e
 | [Gruppkontrakt](docs/gruppkontrakt.md)           | Hur vi samarbetar                               |
 | [Definition of Done](docs/definition-of-done.md) | När en story räknas som klar                    |
 | [MVP](docs/mvp.md)                               | Vad som ingår i första versionen                |
-| [Databasschema](docs/databasschema.md)           | Tabeller och relationer                         |
+| [Databasschema](docs/databasschema.md)           | Tabeller, relationer, index och regler          |
 | [Beslutslogg](docs/beslutslogg.md)               | Viktiga beslut och varför                       |
 | [Sprintar](docs/sprintar/)                       | Planning, standups, review och retro per sprint |
-| [Individuella reflektioner](docs/reflektioner/)  | En per person, lämnas in vecka 8                |
 
 ## Board
 
