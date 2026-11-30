@@ -410,6 +410,7 @@
 .publicWeatherCurrent > img {
     grid-column: 1;
     grid-row: 1;
+    justify-self: center;
     width: 80px;
     height: 80px;
     object-fit: contain;
