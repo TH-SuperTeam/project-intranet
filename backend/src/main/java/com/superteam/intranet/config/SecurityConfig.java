@@ -1,6 +1,6 @@
 package com.superteam.intranet.config;
 
-import com.superteam.intranet.repository.UserRepository;
+import com.superteam.intranet.repository.user.UserRepository;
 import com.superteam.intranet.security.JwtAuthenticationFilter;
 import com.superteam.intranet.security.JwtService;
 import jakarta.servlet.http.HttpServletResponse;
@@ -46,6 +46,7 @@ public class SecurityConfig {
                         cors.configurationSource(corsConfigurationSource())
                 )
 
+                // API:t använder Bearer-token i stället för sessionscookies.
                 .csrf(csrf -> csrf.disable())
 
                 .sessionManagement(session ->
@@ -119,7 +120,7 @@ public class SecurityConfig {
                         )
                         .hasAnyRole("ADMIN", "TEACHER")
 
-                                // Programs, Classes & Classrooms
+                                // Utbildningar, klasser och klassrum
                                 // Alla inloggade får läsa
                                 .requestMatchers(
                                         HttpMethod.GET,

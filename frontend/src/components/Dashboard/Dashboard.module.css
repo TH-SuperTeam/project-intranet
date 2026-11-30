@@ -104,6 +104,7 @@
     background-image: url("../../assets/lilac-school-building.png");
     opacity: 1;
 }
+
 /* ===== GREETING ===== */
 
 .welcomeLeft {
@@ -166,45 +167,28 @@
 
 /* ===== PUBLIC DASHBOARD WIDGET LAYOUT ===== */
 
+/* Desktop – default */
+
 .publicDashboard {
     min-height: 100dvh;
     background-color: var(--color-background);
 }
 
-.publicDashboard .widgetGrid {
-    height: calc(100dvh - 290px);
-    min-height: 0;
-    overflow: hidden;
-}
-
-/* Vänsterkolumnens wrapper */
-.publicDashboard .widgetMain {
-    min-height: 0;
-}
-
-/* Nyheter 70 %, lektioner 30 % */
 .publicWidgetColumn {
     display: grid;
-    grid-template-rows: minmax(0, 7fr) minmax(0, 3fr);
     gap: 1.5rem;
-    height: 100%;
-    min-height: 0;
     min-width: 0;
 }
 
-/* Väder 50 %, bussar 50 % */
 .publicDashboard .widgetColumn {
     display: grid;
-    grid-template-rows: minmax(0, 0.7fr) minmax(0, 1.3fr);
-    min-height: 0;
 }
 
-/* Widgetarna fyller sin tilldelade yta */
 .publicWidgetColumn > *,
 .publicDashboard .widgetColumn > * {
-    min-height: 0;
     min-width: 0;
 }
+
 /* ===== PUBLIC DASHBOARD HEADER ===== */
 
 .publicHeaderLeft {
@@ -289,17 +273,9 @@
     }
 
     .widgetMain,
-    .widgetColumn {
+    .widgetColumn,
+    .publicWidgetColumn {
         gap: 1rem;
-    }
-
-    .publicWidgetGrid {
-        height: auto;
-    }
-
-    .publicWidgetColumn,
-    .publicWidgetColumn:first-child {
-        grid-template-rows: auto;
     }
 
     .welcomeHeader {
@@ -333,7 +309,75 @@
     }
 }
 
+/* ===== COMPACT PUBLIC DESKTOP ===== */
+
+@media (min-width: 1100px) and (max-width: 1599px) {
+    .publicDashboard .dashboard {
+        padding: 0.75rem;
+    }
+
+    .publicDashboard .welcomeHeader {
+        min-height: 0;
+        padding: 1rem 1.25rem;
+        gap: 1rem;
+    }
+
+    .publicHeaderLeft {
+        gap: 0.5rem;
+    }
+
+    .publicHeaderLogo {
+        max-width: 42rem;
+    }
+
+    .publicWelcomeText h1 {
+        margin-top: 0.75rem;
+        font-size: 2rem;
+    }
+
+    .publicDashboard .widgetGrid,
+    .publicDashboard .widgetMain,
+    .publicDashboard .widgetColumn,
+    .publicWidgetColumn {
+        gap: 0.75rem;
+    }
+}
+
+/* ===== INFORMATIONSSKÄRM ===== */
+
 @media (min-width: 1600px) {
+    /* Public dashboard layout */
+
+    .publicDashboard .widgetGrid {
+        height: calc(100dvh - 290px);
+        min-height: 0;
+        overflow: hidden;
+    }
+
+    .publicDashboard .widgetMain {
+        min-height: 0;
+    }
+
+    /* Nyheter 70 %, lektioner 30 % */
+    .publicWidgetColumn {
+        grid-template-rows: minmax(0, 7fr) minmax(0, 3fr);
+        height: 100%;
+        min-height: 0;
+    }
+
+    /* Väder 35 %, bussar 65 % */
+    .publicDashboard .widgetColumn {
+        grid-template-rows: minmax(0, 0.7fr) minmax(0, 1.3fr);
+        min-height: 0;
+    }
+
+    .publicWidgetColumn > *,
+    .publicDashboard .widgetColumn > * {
+        min-height: 0;
+    }
+
+    /* Public dashboard header */
+
     .publicWelcomeText h1 {
         font-size: 3rem;
     }

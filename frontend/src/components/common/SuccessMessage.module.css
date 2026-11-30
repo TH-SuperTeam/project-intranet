@@ -1,0 +1,49 @@
+.success {
+  position: fixed;
+  top: 1rem;
+  left: 50%;
+  z-index: 1000;
+  width: min(36rem, calc(100vw - 2rem));
+  box-sizing: border-box;
+  overflow: hidden;
+  margin: 0;
+  padding: 0.75rem 1rem;
+  border: 1px solid var(--color-primary);
+  border-radius: 0.6rem;
+  background: var(--color-primary-soft);
+  color: var(--color-primary);
+  box-shadow: 0 8px 24px rgb(0 0 0 / 16%);
+  transform: translateX(-50%);
+  animation: successDismiss 5s linear forwards;
+}
+
+.success::after {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  height: 3px;
+  background: var(--color-primary);
+  content: "";
+  transform: scaleX(1);
+  transform-origin: left;
+  animation: successCountdown 5s linear forwards;
+}
+
+@keyframes successCountdown {
+  to {
+    transform: scaleX(0);
+  }
+}
+
+@keyframes successDismiss {
+  95% {
+    opacity: 1;
+    visibility: visible;
+  }
+
+  to {
+    opacity: 0;
+    visibility: hidden;
+  }
+}

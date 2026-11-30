@@ -1,8 +1,8 @@
 package com.superteam.intranet.security;
 
-import com.superteam.intranet.model.User;
-import com.superteam.intranet.model.UserType;
-import com.superteam.intranet.repository.UserRepository;
+import com.superteam.intranet.model.user.User;
+import com.superteam.intranet.model.user.UserType;
+import com.superteam.intranet.repository.user.UserRepository;
 import io.jsonwebtoken.JwtException;
 import jakarta.servlet.FilterChain;
 import jakarta.servlet.ServletException;
