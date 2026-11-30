@@ -398,7 +398,7 @@
 
 .publicWeatherCurrent {
     display: grid;
-    grid-template-columns: 90px max-content;
+    grid-template-columns: max-content max-content;
     grid-template-rows: auto auto;
     align-items: center;
     align-content: center;
@@ -438,7 +438,7 @@
     grid-column: 2;
     grid-row: 2;
     justify-self: start;
-    font-size: 0.75rem;
+    font-size: 1rem;
     white-space: nowrap;
 }
 
@@ -913,7 +913,7 @@
     }
 
     .publicWeatherCurrent {
-        grid-template-columns: 110px max-content;
+        grid-template-columns: max-content max-content;
         align-content: center;
         column-gap: 1.25rem;
         row-gap: 0.25rem;
@@ -930,10 +930,11 @@
 
     .publicWeatherWidget .weatherCondition {
         font-size: 1.3rem;
+        white-space: nowrap;
     }
 
     .publicWeatherCurrent > .weatherWind {
-        font-size: 0.95rem;
+        font-size: 1.25rem;
     }
 
     .publicWeatherForecasts {
