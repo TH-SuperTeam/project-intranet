@@ -16,9 +16,11 @@ public record UserListResponse(
         AccessRole accessRole,
         UserStatus status,
         SchoolName school,
+        Boolean programActive,
         Long programId,
         String programName,
         Long classId,
-        String className
+        String className,
+        Boolean classActive
 ) {
 }

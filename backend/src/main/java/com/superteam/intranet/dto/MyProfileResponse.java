@@ -23,6 +23,7 @@ public record MyProfileResponse(
         Long programId,
         String programName,
         Long classId,
-        String className
+        String className,
+        Boolean classActive
 ) {}
 

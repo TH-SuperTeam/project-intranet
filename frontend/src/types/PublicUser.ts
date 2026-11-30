@@ -13,4 +13,6 @@ export interface PublicUser {
     programName: string | null;
     classId: number | null;
     className: string | null;
+    programActive: boolean | null;
+    classActive: boolean | null;
 }

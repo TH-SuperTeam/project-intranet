@@ -22,8 +22,7 @@ import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import com.superteam.intranet.model.SchoolName;
-
-import java.util.List;
+import java.util.Objects;
 
 @Service
 public class UserService {
@@ -63,6 +62,8 @@ public class UserService {
                 request.programId(),
                 request.classId()
         );
+
+        validateActiveEducation(education);
 
         User user = new User();
 
@@ -185,6 +186,24 @@ public class UserService {
                 request.programId(),
                 request.classId()
         );
+
+        Long currentProgramId = user.getProgram() != null
+                ? user.getProgram().getId()
+                : null;
+
+        Long currentClassId = user.getSchoolClass() != null
+                ? user.getSchoolClass().getId()
+                : null;
+
+        boolean programChanged =
+                !Objects.equals(currentProgramId, request.programId());
+
+        boolean classChanged =
+                !Objects.equals(currentClassId, request.classId());
+
+        if (programChanged || classChanged) {
+            validateActiveEducation(education);
+        }
 
         user.setProgram(education.program());
         user.setSchoolClass(education.schoolClass());
@@ -386,6 +405,24 @@ public class UserService {
             Program program,
             SchoolClass schoolClass
     ) {}
+
+    private void validateActiveEducation(EducationSelection education) {
+        if (!education.program().isActive()) {
+            throw new ResponseStatusException(
+                    HttpStatus.CONFLICT,
+                    "Det valda programmet är arkiverat."
+            );
+        }
+
+        SchoolClass schoolClass = education.schoolClass();
+
+        if (schoolClass != null && !schoolClass.isActive()) {
+            throw new ResponseStatusException(
+                    HttpStatus.CONFLICT,
+                    "Den valda klassen är arkiverad."
+            );
+        }
+    }
 
     private EducationSelection validateEducation(
             UserType userType,
