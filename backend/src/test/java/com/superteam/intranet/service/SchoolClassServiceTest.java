@@ -1,8 +1,10 @@
 package com.superteam.intranet.service;
 
-import com.superteam.intranet.model.SchoolClass;
-import com.superteam.intranet.repository.ProgramRepository;
-import com.superteam.intranet.repository.SchoolClassRepository;
+import com.superteam.intranet.service.school.SchoolClassService;
+
+import com.superteam.intranet.model.school.SchoolClass;
+import com.superteam.intranet.repository.school.ProgramRepository;
+import com.superteam.intranet.repository.school.SchoolClassRepository;
 
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;

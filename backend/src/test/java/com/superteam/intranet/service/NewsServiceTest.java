@@ -1,9 +1,11 @@
 
 package com.superteam.intranet.service;
 
-import com.superteam.intranet.mapper.NewsMapper;
-import com.superteam.intranet.model.News;
-import com.superteam.intranet.repository.NewsRepository;
+import com.superteam.intranet.service.news.NewsService;
+
+import com.superteam.intranet.mapper.news.NewsMapper;
+import com.superteam.intranet.model.news.News;
+import com.superteam.intranet.repository.news.NewsRepository;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;

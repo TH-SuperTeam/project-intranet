@@ -1,11 +1,11 @@
 
 package com.superteam.intranet.service;
 
-import com.superteam.intranet.dto.MyProfileResponse;
-import com.superteam.intranet.mapper.UserMapper;
-import com.superteam.intranet.model.User;
-import com.superteam.intranet.repository.UserRepository;
-import com.superteam.intranet.service.UserService;
+import com.superteam.intranet.dto.user.profile.MyProfileResponse;
+import com.superteam.intranet.mapper.user.UserMapper;
+import com.superteam.intranet.model.user.User;
+import com.superteam.intranet.repository.user.UserRepository;
+import com.superteam.intranet.service.user.UserService;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
