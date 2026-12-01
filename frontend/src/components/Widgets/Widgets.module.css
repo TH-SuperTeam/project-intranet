@@ -647,6 +647,36 @@
     font-size: 1rem;
 }
 
+.classroomHeader {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+    margin-bottom: 0.5rem;
+}
+
+.classroomHeader h3 {
+    margin: 0;
+}
+
+.classroomStatus {
+    padding: 0.2rem 0.6rem;
+    border-radius: 999px;
+    font-size: 0.75rem;
+    font-weight: 600;
+    white-space: nowrap;
+}
+
+.classroomOccupied {
+    color: var(--color-success);
+    background: color-mix(in srgb, var(--color-success) 12%, transparent);
+}
+
+.classroomAvailable {
+    color: var(--color-text-muted);
+    background: color-mix(in srgb, var(--color-text-muted) 12%, transparent);
+}
+
 .classroomLesson {
     display: flex;
     flex-direction: column;

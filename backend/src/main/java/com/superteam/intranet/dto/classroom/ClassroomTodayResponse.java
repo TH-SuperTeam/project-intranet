@@ -12,6 +12,7 @@ public record ClassroomTodayResponse(
             Long id,
             String name,
             ClassroomAvailability status,
-            List<ClassroomBookingResponse> bookings
+            List<ClassroomBookingResponse> bookings,
+            boolean hasHadBookingsToday
     ) {}
 }
