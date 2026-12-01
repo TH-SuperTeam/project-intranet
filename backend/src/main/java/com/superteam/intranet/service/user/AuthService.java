@@ -34,14 +34,19 @@ public class AuthService {
                 .findByEmailIgnoreCase(request.email().trim())
                 .orElseThrow(this::invalidCredentials);
 
-        // Kontrollera att kontot är aktivt
-        // och att lösenordet stämmer.
-        if (!user.isActive()
-                || !passwordEncoder.matches(
+        // Kontrollera lösenordet innan kontostatusen kontrolleras.
+        if (!passwordEncoder.matches(
                 request.password(),
                 user.getPasswordHash())) {
-
             throw invalidCredentials();
+        }
+
+        // Berätta om inaktiv status först när lösenordet är korrekt.
+        if (!user.isActive()) {
+            throw new ResponseStatusException(
+                    HttpStatus.FORBIDDEN,
+                    "Ditt konto är inte aktivt. Kontakta en administratör för hjälp."
+            );
         }
 
         // Skapa JWT för användaren.
