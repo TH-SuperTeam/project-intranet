@@ -114,6 +114,55 @@ class WeeklyScheduleServiceTest {
 
 
 
+    @Test
+    void createScheduleShouldThrowConflictWhenClassroomIsAlreadyBooked() {
+
+        // Arrange
+        WeeklyScheduleRequest request = new WeeklyScheduleRequest(
+                1L,
+                1L,
+                1,
+                LocalTime.of(9, 0),
+                LocalTime.of(10, 0),
+                LocalDate.of(2026, 8, 24),
+                LocalDate.of(2027, 6, 1)
+        );
+
+        SchoolClass schoolClass = mock(SchoolClass.class);
+        Classroom classroom = mock(Classroom.class);
+
+        when(schoolClassRepository.findById(1L))
+                .thenReturn(Optional.of(schoolClass));
+
+        when(classroomRepository.findById(1L))
+                .thenReturn(Optional.of(classroom));
+
+        when(classroom.getId()).thenReturn(1L);
+
+        when(weeklyScheduleRepository.findOverlapping(
+                1L,
+                1,
+                LocalTime.of(9, 0),
+                LocalTime.of(10, 0),
+                LocalDate.of(2026, 8, 24),
+                LocalDate.of(2027, 6, 1),
+                null
+        )).thenReturn(List.of(mock(WeeklySchedule.class)));
+
+        // Act & Assert
+        ResponseStatusException exception = assertThrows(
+                ResponseStatusException.class,
+                () -> weeklyScheduleService.createSchedule(request)
+        );
+
+        assertEquals(HttpStatus.CONFLICT, exception.getStatusCode());
+
+        // Kontrollera att schemat inte sparas vid en konflikt.
+        verify(weeklyScheduleRepository, never())
+                .save(any(WeeklySchedule.class));
+    }
+
+
     // ==================== Filtrering ====================
 
     // Testar att scheman filtreras på klass-ID.
