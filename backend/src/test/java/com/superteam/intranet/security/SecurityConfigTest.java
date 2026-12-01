@@ -6,11 +6,15 @@ import com.superteam.intranet.repository.user.UserRepository;
 import com.superteam.intranet.service.user.UserService;
 import com.superteam.intranet.model.user.User;
 import com.superteam.intranet.model.user.UserType;
-import com.superteam.intranet.model.user.UserStatus;
 import com.superteam.intranet.model.user.AccessRole;
+import com.superteam.intranet.dto.user.shared.UserResponse;
+import com.superteam.intranet.controller.news.NewsController;
+import com.superteam.intranet.controller.news.PublicNewsController;
+import com.superteam.intranet.service.news.NewsService;
 
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.EnumSource;
 import org.junit.jupiter.params.provider.ValueSource;
 
 import java.util.Optional;
@@ -27,9 +31,12 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.mockito.Mockito.when;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.verify;
-import static org.springframework.test.web.servlet.result.MockMvcResultHandlers.print;
 
-@WebMvcTest(UserController.class)
+@WebMvcTest({
+        UserController.class,
+        NewsController.class,
+        PublicNewsController.class
+})
 @Import(SecurityConfig.class)
 class SecurityConfigTest {
 
@@ -62,6 +69,9 @@ class SecurityConfigTest {
 
     @MockitoBean
     private UserRepository userRepository;
+
+    @MockitoBean
+    private NewsService newsService;
 
     @Test
     void unauthenticatedUserShouldNotAccessUsers() throws Exception {
@@ -159,7 +169,6 @@ class SecurityConfigTest {
 
         mockMvc.perform(get(endpoint)
                         .header("Authorization", "Bearer test-token"))
-                .andDo(print())
                 .andExpect(status().isOk());
     }
 
@@ -241,5 +250,88 @@ class SecurityConfigTest {
 
         verify(user).isActive();
         verifyNoInteractions(userService);
+    }
+
+    @ParameterizedTest
+    @EnumSource(UserType.class)
+    void regularUserShouldNotManageNews(UserType userType) throws Exception {
+        authenticateUser(userType, AccessRole.USER);
+
+        mockMvc.perform(post("/api/news")
+                        .header("Authorization", "Bearer test-token"))
+                .andExpect(status().isForbidden());
+
+        mockMvc.perform(put("/api/news/2")
+                        .header("Authorization", "Bearer test-token"))
+                .andExpect(status().isForbidden());
+
+        mockMvc.perform(delete("/api/news/2")
+                        .header("Authorization", "Bearer test-token"))
+                .andExpect(status().isForbidden());
+
+        verifyNoInteractions(newsService);
+    }
+
+    @Test
+    void adminShouldBeAllowedToManageNews() throws Exception {
+        authenticateUser(UserType.TEACHER, AccessRole.ADMIN);
+
+        mockMvc.perform(post("/api/news")
+                        .header("Authorization", "Bearer test-token"))
+                .andExpect(status().isBadRequest());
+
+        mockMvc.perform(put("/api/news/2")
+                        .header("Authorization", "Bearer test-token"))
+                .andExpect(status().isBadRequest());
+
+        mockMvc.perform(delete("/api/news/2")
+                        .header("Authorization", "Bearer test-token"))
+                .andExpect(status().isNoContent());
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {
+            "/api/news",
+            "/api/news/2"
+    })
+    void unauthenticatedUserShouldNotAccessInternalNews(
+            String endpoint
+    ) throws Exception {
+        mockMvc.perform(get(endpoint))
+                .andExpect(status().isUnauthorized());
+
+        verifyNoInteractions(newsService);
+    }
+
+    @Test
+    void unauthenticatedUserShouldAccessPublicNews() throws Exception {
+        mockMvc.perform(get("/api/public/news"))
+                .andExpect(status().isOk());
+
+        verify(newsService).getPublicNews();
+    }
+
+    @ParameterizedTest
+    @EnumSource(UserType.class)
+    void authenticatedUserShouldAccessInternalNews(
+            UserType userType
+    ) throws Exception {
+        authenticateUser(userType, AccessRole.USER);
+
+        UserResponse userResponse = mock(UserResponse.class);
+
+        when(userResponse.userType()).thenReturn(userType);
+        when(userResponse.accessRole()).thenReturn(AccessRole.USER);
+
+        when(userService.getUserById(1L))
+                .thenReturn(userResponse);
+
+        mockMvc.perform(get("/api/news")
+                        .header("Authorization", "Bearer test-token"))
+                .andExpect(status().isOk());
+
+        mockMvc.perform(get("/api/news/2")
+                        .header("Authorization", "Bearer test-token"))
+                .andExpect(status().isOk());
     }
 }
