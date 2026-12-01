@@ -10,12 +10,15 @@ import VHCircle from "../assets/vh-circle.svg?react"
 import VHNotes from "../assets/vh-notes.svg?react"
 import VHHeart from "../assets/vh-heart.svg?react"
 import { SchoolName } from "../types/SchoolName"
+import { LoginError } from "../services/authApi"
+import { ShieldBan } from "lucide-react"
 
 const LoginPage = () => {
   const [email, setEmail] = useState("")
   const [password, setPassword] = useState("")
   const [validationError, setValidationError] = useState("")
   const [showPassword, setShowPassword] = useState(false)
+  const [showInactiveAccountModal, setShowInactiveAccountModal] = useState(false)
 
   const { loginUser } = useAuth()
   const navigate = useNavigate()
@@ -26,12 +29,18 @@ const LoginPage = () => {
       setPassword("")
       navigate("/dashboard", { replace: true })
     },
+    onError: (error) => {
+      if (error instanceof LoginError && error.type === "ACCOUNT_INACTIVE") {
+        setShowInactiveAccountModal(true)
+      }
+    },
   })
 
   const handleSubmit = (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault()
     setValidationError("")
     mutation.reset()
+    setShowInactiveAccountModal(false)
 
     const trimmedEmail = email.trim()
 
@@ -195,9 +204,15 @@ const LoginPage = () => {
               </p>
             )}
 
-            {mutation.isError && (
+            {mutation.error instanceof LoginError && mutation.error.type === "SERVICE_UNAVAILABLE" && (
               <p role="alert" className={styles.errorMessage}>
                 Det går inte att nå tjänsten just nu. Vänligen försök igen senare.
+              </p>
+            )}
+
+            {mutation.error instanceof LoginError && mutation.error.type === "INVALID_CREDENTIALS" && (
+              <p role="alert" className={styles.errorMessage}>
+                Fel e-postadress eller lösenord.
               </p>
             )}
 
@@ -206,6 +221,24 @@ const LoginPage = () => {
             </div>
           </form>
         </div>
+
+        {showInactiveAccountModal && (
+          <div className={styles.modalOverlay}>
+            <section
+              className={styles.accountModal}
+              role="alertdialog"
+              aria-modal="true"
+              aria-labelledby="inactiveAccountTitle"
+              aria-describedby="inactiveAccountDescription">
+              <ShieldBan size={30} />
+              <h2 id="inactiveAccountTitle">Kontot är inaktivt</h2>
+              <p id="inactiveAccountDescription">Ditt konto är inte aktivt. Kontakta en administratör för hjälp.</p>
+              <button type="button" className={styles.modalButton} onClick={() => setShowInactiveAccountModal(false)}>
+                Stäng
+              </button>
+            </section>
+          </div>
+        )}
       </section>
     </main>
   )
