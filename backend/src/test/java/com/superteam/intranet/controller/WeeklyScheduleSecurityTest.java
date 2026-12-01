@@ -10,6 +10,9 @@ import com.superteam.intranet.service.user.UserService;
 import com.superteam.intranet.model.user.AccessRole;
 import com.superteam.intranet.model.user.User;
 import com.superteam.intranet.model.user.UserType;
+import com.superteam.intranet.dto.user.shared.UserResponse;
+import com.superteam.intranet.controller.schedule.ScheduleOverrideController;
+import com.superteam.intranet.service.schedule.ScheduleOverrideService;
 
 import java.util.Optional;
 
@@ -29,7 +32,10 @@ import org.springframework.test.web.servlet.MockMvc;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
-@WebMvcTest(WeeklyScheduleController.class)
+@WebMvcTest({
+        WeeklyScheduleController.class,
+        ScheduleOverrideController.class
+})
 @AutoConfigureMockMvc
 @Import(SecurityConfig.class)
 class WeeklyScheduleSecurityTest {
@@ -39,6 +45,9 @@ class WeeklyScheduleSecurityTest {
 
     @MockitoBean
     private WeeklyScheduleService weeklyScheduleService;
+
+    @MockitoBean
+    private ScheduleOverrideService scheduleOverrideService;
 
     @MockitoBean
     private UserService userService;
@@ -120,5 +129,81 @@ class WeeklyScheduleSecurityTest {
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("{}"))
                 .andExpect(status().isForbidden());
+    }
+
+
+    // Inloggad lärare ska kunna skapa ett grundschema.
+    @Test
+    void createScheduleShouldAllowAuthorizedTeacher() throws Exception {
+
+        User teacher = mock(User.class);
+
+        when(jwtService.isTokenValid("test-token")).thenReturn(true);
+        when(jwtService.extractUserId("test-token")).thenReturn("2");
+        when(userRepository.findById(2L)).thenReturn(Optional.of(teacher));
+
+        when(teacher.getId()).thenReturn(2L);
+        when(teacher.isActive()).thenReturn(true);
+        when(teacher.getAccessRole()).thenReturn(AccessRole.USER);
+        when(teacher.getUserType()).thenReturn(UserType.TEACHER);
+
+        UserResponse teacherResponse = new UserResponse(
+                2L,
+                "Test",
+                "Teacher",
+                "teacher@test.se",
+                UserType.TEACHER,
+                AccessRole.USER,
+                null, null, null, null, null, null, null, null
+        );
+
+        when(userService.getUserById(2L)).thenReturn(teacherResponse);
+
+        mockMvc.perform(post("/api/weekly-schedules")
+                        .header(AUTHORIZATION, "Bearer test-token")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                            {
+                              "classId": 1,
+                              "classroomId": 1,
+                              "weekday": 1,
+                              "startTime": "09:00:00",
+                              "endTime": "10:00:00",
+                              "validFrom": "2026-08-24",
+                              "validUntil": "2027-06-01"
+                            }
+                            """))
+                .andExpect(status().isCreated());
+    }
+
+
+    // Inloggad lärare ska kunna skapa en schemaavvikelse.
+    @Test
+    void createOverrideShouldAllowAuthorizedTeacher() throws Exception {
+
+        User teacher = mock(User.class);
+
+        when(jwtService.isTokenValid("test-token")).thenReturn(true);
+        when(jwtService.extractUserId("test-token")).thenReturn("2");
+        when(userRepository.findById(2L)).thenReturn(Optional.of(teacher));
+
+        when(teacher.getId()).thenReturn(2L);
+        when(teacher.isActive()).thenReturn(true);
+        when(teacher.getAccessRole()).thenReturn(AccessRole.USER);
+        when(teacher.getUserType()).thenReturn(UserType.TEACHER);
+
+        mockMvc.perform(post("/api/schedule-overrides")
+                        .header(AUTHORIZATION, "Bearer test-token")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                            {
+                              "weeklyScheduleId": 1,
+                              "overrideType": "CANCEL",
+                              "validFrom": "2026-08-24",
+                              "validUntil": "2026-08-24",
+                              "note": "Test av schemaavvikelse"
+                            }
+                            """))
+                .andExpect(status().isCreated());
     }
 }
