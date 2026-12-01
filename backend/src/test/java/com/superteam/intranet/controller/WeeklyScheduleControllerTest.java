@@ -1,7 +1,8 @@
 package com.superteam.intranet.controller;
 
-import com.superteam.intranet.service.WeeklyScheduleService;
-import com.superteam.intranet.service.UserService;
+import com.superteam.intranet.controller.schedule.WeeklyScheduleController;
+import com.superteam.intranet.service.schedule.WeeklyScheduleService;
+import com.superteam.intranet.service.user.UserService;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;

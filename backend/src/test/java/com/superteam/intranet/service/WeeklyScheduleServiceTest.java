@@ -1,17 +1,19 @@
 
 package com.superteam.intranet.service;
 
-import com.superteam.intranet.dto.WeeklyScheduleResponse;
-import com.superteam.intranet.dto.WeeklyScheduleRequest;
-import com.superteam.intranet.mapper.WeeklyScheduleMapper;
-import com.superteam.intranet.model.ScheduleOverride;
-import com.superteam.intranet.model.SchoolClass;
-import com.superteam.intranet.model.WeeklySchedule;
-import com.superteam.intranet.repository.ClassroomRepository;
-import com.superteam.intranet.model.Classroom;
-import com.superteam.intranet.repository.ScheduleOverrideRepository;
-import com.superteam.intranet.repository.SchoolClassRepository;
-import com.superteam.intranet.repository.WeeklyScheduleRepository;
+import com.superteam.intranet.dto.schedule.WeeklyScheduleResponse;
+import com.superteam.intranet.dto.schedule.WeeklyScheduleRequest;
+import com.superteam.intranet.mapper.schedule.WeeklyScheduleMapper;
+import com.superteam.intranet.model.schedule.ScheduleOverride;
+import com.superteam.intranet.model.schedule.WeeklySchedule;
+import com.superteam.intranet.repository.schedule.ScheduleOverrideRepository;
+import com.superteam.intranet.repository.schedule.WeeklyScheduleRepository;
+import com.superteam.intranet.service.schedule.WeeklyScheduleService;
+import com.superteam.intranet.model.school.SchoolClass;
+import com.superteam.intranet.repository.school.SchoolClassRepository;
+import com.superteam.intranet.repository.classroom.ClassroomRepository;
+import com.superteam.intranet.model.classroom.Classroom;
+
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InOrder;

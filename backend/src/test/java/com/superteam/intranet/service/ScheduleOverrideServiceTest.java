@@ -1,14 +1,15 @@
 package com.superteam.intranet.service;
 
-import com.superteam.intranet.dto.ScheduleOverrideRequest;
-import com.superteam.intranet.mapper.ScheduleOverrideMapper;
-import com.superteam.intranet.model.OverrideType;
-import com.superteam.intranet.model.ScheduleOverride;
-import com.superteam.intranet.model.WeeklySchedule;
-import com.superteam.intranet.model.Classroom;
-import com.superteam.intranet.repository.ClassroomRepository;
-import com.superteam.intranet.repository.ScheduleOverrideRepository;
-import com.superteam.intranet.repository.WeeklyScheduleRepository;
+import com.superteam.intranet.dto.schedule.ScheduleOverrideRequest;
+import com.superteam.intranet.mapper.schedule.ScheduleOverrideMapper;
+import com.superteam.intranet.model.schedule.OverrideType;
+import com.superteam.intranet.model.schedule.ScheduleOverride;
+import com.superteam.intranet.model.schedule.WeeklySchedule;
+import com.superteam.intranet.model.classroom.Classroom;
+import com.superteam.intranet.repository.classroom.ClassroomRepository;
+import com.superteam.intranet.repository.schedule.ScheduleOverrideRepository;
+import com.superteam.intranet.repository.schedule.WeeklyScheduleRepository;
+import com.superteam.intranet.service.schedule.ScheduleOverrideService;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;

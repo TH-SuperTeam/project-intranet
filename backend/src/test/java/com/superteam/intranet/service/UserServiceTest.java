@@ -3,7 +3,11 @@ package com.superteam.intranet.service;
 
 import com.superteam.intranet.dto.user.profile.MyProfileResponse;
 import com.superteam.intranet.mapper.user.UserMapper;
+import com.superteam.intranet.model.school.SchoolName;
+import com.superteam.intranet.model.user.AccessRole;
 import com.superteam.intranet.model.user.User;
+import com.superteam.intranet.model.user.UserStatus;
+import com.superteam.intranet.model.user.UserType;
 import com.superteam.intranet.repository.user.UserRepository;
 import com.superteam.intranet.service.user.UserService;
 import org.junit.jupiter.api.Test;
@@ -14,6 +18,7 @@ import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.web.server.ResponseStatusException;
 
+import java.time.LocalDateTime;
 import java.util.Optional;
 
 import static org.junit.jupiter.api.Assertions.*;
@@ -54,8 +59,10 @@ class UserServiceTest {
                 null, // programId
                 null, // programName
                 null, // classId
-                null  // className
+                null,  // className
+                true   // classActive
         );
+
 
         when(userRepository.findById(1L))
                 .thenReturn(Optional.of(user));
