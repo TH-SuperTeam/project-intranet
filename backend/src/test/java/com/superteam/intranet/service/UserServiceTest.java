@@ -54,7 +54,8 @@ class UserServiceTest {
                 null, // programId
                 null, // programName
                 null, // classId
-                null  // className
+                null, // className
+                null  // classActive
         );
 
         when(userRepository.findById(1L))
