@@ -8,6 +8,9 @@ import com.superteam.intranet.model.user.User;
 import com.superteam.intranet.model.user.UserType;
 import com.superteam.intranet.model.user.AccessRole;
 import com.superteam.intranet.dto.user.shared.UserResponse;
+import com.superteam.intranet.controller.user.AuthController;
+import com.superteam.intranet.service.user.AuthService;
+import com.superteam.intranet.service.user.PasswordResetService;
 import com.superteam.intranet.controller.news.NewsController;
 import com.superteam.intranet.controller.news.PublicNewsController;
 import com.superteam.intranet.service.news.NewsService;
@@ -35,7 +38,8 @@ import static org.mockito.Mockito.verify;
 @WebMvcTest({
         UserController.class,
         NewsController.class,
-        PublicNewsController.class
+        PublicNewsController.class,
+        AuthController.class
 })
 @Import(SecurityConfig.class)
 class SecurityConfigTest {
@@ -72,6 +76,12 @@ class SecurityConfigTest {
 
     @MockitoBean
     private NewsService newsService;
+
+    @MockitoBean
+    private AuthService authService;
+
+    @MockitoBean
+    private PasswordResetService passwordResetService;
 
     @Test
     void unauthenticatedUserShouldNotAccessUsers() throws Exception {
@@ -333,5 +343,40 @@ class SecurityConfigTest {
         mockMvc.perform(get("/api/news/2")
                         .header("Authorization", "Bearer test-token"))
                 .andExpect(status().isOk());
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {
+            "/api/auth/login",
+            "/api/auth/forgot-password",
+            "/api/auth/reset-password",
+            "/api/auth/validate-reset-token"
+    })
+    void unauthenticatedUserShouldAccessPublicAuthEndpoints(
+            String endpoint
+    ) throws Exception {
+        mockMvc.perform(post(endpoint))
+                .andExpect(status().isBadRequest());
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {
+            "/api/auth/logout",
+            "/api/auth/future-endpoint"
+    })
+    void unauthenticatedUserShouldNotAccessProtectedAuthEndpoints(
+            String endpoint
+    ) throws Exception {
+        mockMvc.perform(post(endpoint))
+                .andExpect(status().isUnauthorized());
+    }
+
+    @Test
+    void authenticatedUserShouldBeAllowedToLogout() throws Exception {
+        authenticateUser(UserType.STUDENT, AccessRole.USER);
+
+        mockMvc.perform(post("/api/auth/logout")
+                        .header("Authorization", "Bearer test-token"))
+                .andExpect(status().isNoContent());
     }
 }

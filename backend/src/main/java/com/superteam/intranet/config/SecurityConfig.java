@@ -73,7 +73,15 @@ public class SecurityConfig {
                         .requestMatchers(HttpMethod.POST, "/api/auth/logout")
                         .authenticated()
 
-                        .requestMatchers("/api/auth/**").permitAll()
+                        // Publika endpoints för inloggning och lösenordsåterställning
+                        .requestMatchers(
+                                HttpMethod.POST,
+                                "/api/auth/login",
+                                "/api/auth/forgot-password",
+                                "/api/auth/reset-password",
+                                "/api/auth/validate-reset-token"
+                        )
+                        .permitAll()
 
                         .requestMatchers(HttpMethod.GET, "/api/weather").permitAll()
 
