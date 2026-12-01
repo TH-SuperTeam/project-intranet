@@ -82,4 +82,5 @@ jobs:
             - name: Build and test backend
               env:
                   SPRING_PROFILES_ACTIVE: ci
+                  RUN_DB_TESTS: "true"
               run: ./mvnw clean verify

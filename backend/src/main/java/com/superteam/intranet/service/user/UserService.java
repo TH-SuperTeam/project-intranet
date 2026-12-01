@@ -281,6 +281,14 @@ public class UserService {
 
         boolean isAdmin = currentUser.getAccessRole() == AccessRole.ADMIN;
 
+// Icke-aktiva användares profiler är endast synliga för administratörer.
+        if (!isAdmin && user.getStatus() != UserStatus.ACTIVE) {
+            throw new ResponseStatusException(
+                    HttpStatus.NOT_FOUND,
+                    "User not found"
+            );
+        }
+
         return userMapper.toProfileResponse(user, isAdmin);
     }
 
