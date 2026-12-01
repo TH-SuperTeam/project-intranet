@@ -51,4 +51,16 @@ class WeeklyScheduleSecurityTest {
                         .content("{}"))
                 .andExpect(status().isUnauthorized());
     }
+
+
+    // Oinloggad användare ska inte kunna skapa en schemaavvikelse.
+    @Test
+    void createOverrideShouldReturnUnauthorizedWhenUserIsNotAuthenticated()
+            throws Exception {
+
+        mockMvc.perform(post("/api/schedule-overrides")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{}"))
+                .andExpect(status().isUnauthorized());
+    }
 }
