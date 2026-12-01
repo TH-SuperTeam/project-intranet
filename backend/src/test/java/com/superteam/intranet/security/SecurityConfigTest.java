@@ -26,6 +26,7 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 import static org.mockito.Mockito.when;
 import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.verify;
 import static org.springframework.test.web.servlet.result.MockMvcResultHandlers.print;
 
 @WebMvcTest(UserController.class)
@@ -187,5 +188,58 @@ class SecurityConfigTest {
         mockMvc.perform(patch(endpoint)
                         .header("Authorization", "Bearer test-token"))
                 .andExpect(status().isBadRequest());
+    }
+
+    @Test
+    void invalidTokenShouldNotGrantAccess() throws Exception {
+        when(jwtService.isTokenValid("invalid-token"))
+                .thenReturn(false);
+
+        mockMvc.perform(get("/api/users")
+                        .header("Authorization", "Bearer invalid-token"))
+                .andExpect(status().isUnauthorized());
+
+        verifyNoInteractions(userService);
+    }
+
+    @Test
+    void tokenForDeletedUserShouldNotGrantAccess() throws Exception {
+        when(jwtService.isTokenValid("test-token"))
+                .thenReturn(true);
+
+        when(jwtService.extractUserId("test-token"))
+                .thenReturn("1");
+
+        when(userRepository.findById(1L))
+                .thenReturn(Optional.empty());
+
+        mockMvc.perform(get("/api/users")
+                        .header("Authorization", "Bearer test-token"))
+                .andExpect(status().isUnauthorized());
+
+        verifyNoInteractions(userService);
+    }
+
+    @Test
+    void inactiveUserShouldNotAccessProtectedEndpoints() throws Exception {
+        User user = mock(User.class);
+
+        when(user.isActive()).thenReturn(false);
+
+        when(jwtService.isTokenValid("test-token"))
+                .thenReturn(true);
+
+        when(jwtService.extractUserId("test-token"))
+                .thenReturn("1");
+
+        when(userRepository.findById(1L))
+                .thenReturn(Optional.of(user));
+
+        mockMvc.perform(get("/api/users")
+                        .header("Authorization", "Bearer test-token"))
+                .andExpect(status().isUnauthorized());
+
+        verify(user).isActive();
+        verifyNoInteractions(userService);
     }
 }
