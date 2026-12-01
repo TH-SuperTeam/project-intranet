@@ -279,6 +279,10 @@ class SecurityConfigTest {
                         .header("Authorization", "Bearer test-token"))
                 .andExpect(status().isForbidden());
 
+        mockMvc.perform(patch("/api/news/2")
+                        .header("Authorization", "Bearer test-token"))
+                .andExpect(status().isForbidden());
+
         verifyNoInteractions(newsService);
     }
 
