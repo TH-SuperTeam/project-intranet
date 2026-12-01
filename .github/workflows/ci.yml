@@ -34,3 +34,28 @@ jobs:
 
             - name: Build frontend
               run: npm run build
+
+    backend:
+        name: Backend checks
+        runs-on: ubuntu-latest
+
+        defaults:
+            run:
+                working-directory: backend
+
+        steps:
+            - name: Checkout repository
+              uses: actions/checkout@v4
+
+            - name: Set up Java
+              uses: actions/setup-java@v4
+              with:
+                  java-version: "21"
+                  distribution: temurin
+                  cache: maven
+
+            - name: Make Maven Wrapper executable
+              run: chmod +x mvnw
+
+            - name: Build and test backend
+              run: ./mvnw clean verify
