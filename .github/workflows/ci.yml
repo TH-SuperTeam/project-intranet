@@ -1,0 +1,85 @@
+name: Continuous Integration
+
+on:
+    pull_request:
+        branches:
+            - dev
+            - main
+
+jobs:
+    frontend:
+        name: Frontend checks
+        runs-on: ubuntu-latest
+
+        defaults:
+            run:
+                working-directory: frontend
+
+        steps:
+            - name: Checkout repository
+              uses: actions/checkout@v4
+
+            - name: Set up Node.js
+              uses: actions/setup-node@v4
+              with:
+                  node-version: 24
+                  cache: npm
+                  cache-dependency-path: frontend/package-lock.json
+
+            - name: Install dependencies
+              run: npm ci
+
+            - name: Run ESLint
+              run: npm run lint
+
+            - name: Build frontend
+              run: npm run build
+
+    backend:
+        name: Backend checks
+        runs-on: ubuntu-latest
+
+        services:
+            mysql:
+                image: mysql:8.4
+                env:
+                    MYSQL_ROOT_PASSWORD: ci_root_password
+                    MYSQL_DATABASE: school_intranet_test
+                    MYSQL_USER: ci_user
+                    MYSQL_PASSWORD: ci_password
+                ports:
+                    - 3306:3306
+                options: >-
+                    --health-cmd="mysqladmin ping --silent"
+                    --health-interval=10s
+                    --health-timeout=5s
+                    --health-retries=10
+
+        defaults:
+            run:
+                working-directory: backend
+
+        steps:
+            - name: Checkout repository
+              uses: actions/checkout@v4
+
+            - name: Initialize test database
+              env:
+                  MYSQL_PWD: ci_password
+              run: |
+                  mysql --host=127.0.0.1 --port=3306 --user=ci_user school_intranet_test < ../docs/schema.sql
+
+            - name: Set up Java
+              uses: actions/setup-java@v4
+              with:
+                  java-version: "21"
+                  distribution: temurin
+                  cache: maven
+
+            - name: Make Maven Wrapper executable
+              run: chmod +x mvnw
+
+            - name: Build and test backend
+              env:
+                  SPRING_PROFILES_ACTIVE: ci
+              run: ./mvnw clean verify
