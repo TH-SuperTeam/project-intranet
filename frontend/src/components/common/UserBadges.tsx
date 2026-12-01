@@ -7,6 +7,8 @@ type UserBadgesProps = {
     school: SchoolName | null;
     programName: string | null;
     className: string | null;
+    programActive: boolean | null;
+    classActive: boolean | null;
 };
 
 export default function UserBadges({
@@ -14,14 +16,20 @@ export default function UserBadges({
     school,
     programName,
     className,
+    programActive,
+    classActive,
 }: UserBadgesProps) {
     const schoolColor =
         school === "VH" ? "bg-(--color-vh-primary)" : "bg-(--color-th-primary)";
 
-    const programColor =
-        school === "VH"
-            ? "bg-(--color-vh-primary-light)"
-            : "bg-(--color-th-primary-light)";
+    const isEducationArchived =
+        programActive === false || classActive === false;
+
+    const programColor = isEducationArchived
+        ? "bg-(--color-education-archived)"
+        : school === "VH"
+          ? "bg-(--color-vh-primary-light)"
+          : "bg-(--color-th-primary-light)";
 
     return (
         <div className="flex flex-wrap items-center gap-2">

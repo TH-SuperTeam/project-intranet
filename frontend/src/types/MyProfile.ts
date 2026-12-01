@@ -15,6 +15,8 @@ export interface MyProfile {
     school: SchoolName | null;
     programId: number | null;
     programName: string | null;
+    programActive: boolean | null;
     classId: number | null;
     className: string | null;
+    classActive: boolean | null;
 }

@@ -17,6 +17,15 @@ export const useSchoolClassMutations = () => {
         });
     };
 
+    const invalidateClassesAndUsers = async () => {
+        await Promise.all([
+            invalidateClasses(),
+            queryClient.invalidateQueries({ queryKey: ["users"] }),
+            queryClient.invalidateQueries({ queryKey: ["userProfile"] }),
+            queryClient.invalidateQueries({ queryKey: ["myProfile"] }),
+        ]);
+    };
+
     const createMutation = useMutation({
         mutationFn: createClass,
         onSuccess: invalidateClasses,
@@ -30,17 +39,17 @@ export const useSchoolClassMutations = () => {
             id: number;
             schoolClass: SchoolClassRequest;
         }) => updateClass(id, schoolClass),
-        onSuccess: invalidateClasses,
+        onSuccess: invalidateClassesAndUsers,
     });
 
     const archiveMutation = useMutation({
         mutationFn: archiveClass,
-        onSuccess: invalidateClasses,
+        onSuccess: invalidateClassesAndUsers,
     });
 
     const restoreMutation = useMutation({
         mutationFn: restoreClass,
-        onSuccess: invalidateClasses,
+        onSuccess: invalidateClassesAndUsers,
     });
 
     const deleteMutation = useMutation({

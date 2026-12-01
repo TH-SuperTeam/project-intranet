@@ -1,43 +1,51 @@
-import { Link, useLocation } from "react-router-dom"
-import type { News } from "../../types/News"
-import styles from "./News.module.css"
-import NewsImage from "../common/NewsImage"
+import { Link, useLocation } from "react-router-dom";
+import type { News } from "../../types/News";
+import styles from "./News.module.css";
+import NewsImage from "../common/NewsImage";
 
 interface NewsCardProps {
-  news: News
+    news: News;
 }
 
 const NewsCard = ({ news }: NewsCardProps) => {
-  const location = useLocation()
+    const location = useLocation();
 
-  const formattedDate = new Date(news.createdAt).toLocaleDateString("sv-SE", {
-    day: "numeric",
-    month: "short",
-    year: "numeric",
-  })
+    const formattedDate = new Date(news.createdAt).toLocaleDateString("sv-SE", {
+        day: "numeric",
+        month: "short",
+        year: "numeric",
+    });
 
-  return (
-    <li className={styles.newsCard}>
-      <NewsImage src={news.newsImageUrl} className={styles.newsImage} />
-      <div className={styles.newsInfo}>
-        <div className={styles.cardHeader}>
-          <h2 className={styles.title}>{news.title}</h2>
+    return (
+        <li>
+            <Link
+                to={`/news/${news.id}`}
+                state={{ from: location.pathname + location.search }}
+                className={styles.newsCard}
+            >
+                <NewsImage
+                    src={news.newsImageUrl}
+                    className={styles.newsImage}
+                />
 
-          <time dateTime={news.createdAt} className={styles.date}>
-            {formattedDate}
-          </time>
-        </div>
+                <div className={styles.newsInfo}>
+                    <div className={styles.cardHeader}>
+                        <h2 className={styles.title}>{news.title}</h2>
 
-        <p className={styles.content}>{news.content}</p>
-        <Link 
-          to={`/news/${news.id}`}
-          state={{ from: location.pathname + location.search }}
-          className={styles.readMore}>
-          Läs mer...
-        </Link>
-      </div>
-    </li>
-  )
-}
+                        <time dateTime={news.createdAt} className={styles.date}>
+                            {formattedDate}
+                        </time>
+                    </div>
 
-export default NewsCard
+                    <p className={styles.content}>{news.content}</p>
+
+                    <span className={styles.readMore} aria-hidden="true">
+                        Läs mer <span>→</span>
+                    </span>
+                </div>
+            </Link>
+        </li>
+    );
+};
+
+export default NewsCard;
