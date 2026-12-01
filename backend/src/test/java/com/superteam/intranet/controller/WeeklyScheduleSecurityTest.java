@@ -27,6 +27,8 @@ import org.springframework.context.annotation.Import;
 import org.springframework.http.MediaType;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
 
 
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
@@ -206,4 +208,135 @@ class WeeklyScheduleSecurityTest {
                             """))
                 .andExpect(status().isCreated());
     }
+
+
+    // Inloggad lärare ska kunna uppdatera ett grundschema.
+    @Test
+    void updateScheduleShouldAllowAuthorizedTeacher() throws Exception {
+
+        User teacher = mock(User.class);
+
+        when(jwtService.isTokenValid("test-token")).thenReturn(true);
+        when(jwtService.extractUserId("test-token")).thenReturn("2");
+        when(userRepository.findById(2L)).thenReturn(Optional.of(teacher));
+
+        when(teacher.getId()).thenReturn(2L);
+        when(teacher.isActive()).thenReturn(true);
+        when(teacher.getAccessRole()).thenReturn(AccessRole.USER);
+        when(teacher.getUserType()).thenReturn(UserType.TEACHER);
+
+        UserResponse teacherResponse = new UserResponse(
+                2L,
+                "Test",
+                "Teacher",
+                "teacher@test.se",
+                UserType.TEACHER,
+                AccessRole.USER,
+                null, null, null, null, null, null, null, null
+        );
+
+        when(userService.getUserById(2L)).thenReturn(teacherResponse);
+
+        mockMvc.perform(put("/api/weekly-schedules/1")
+                        .header(AUTHORIZATION, "Bearer test-token")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                            {
+                              "classId": 1,
+                              "classroomId": 1,
+                              "weekday": 1,
+                              "startTime": "09:00:00",
+                              "endTime": "10:00:00",
+                              "validFrom": "2026-08-24",
+                              "validUntil": "2027-06-01"
+                            }
+                            """))
+                .andExpect(status().isOk());
+    }
+
+
+    // Inloggad lärare ska kunna ta bort ett grundschema.
+    @Test
+    void deleteScheduleShouldAllowAuthorizedTeacher() throws Exception {
+
+        User teacher = mock(User.class);
+
+        when(jwtService.isTokenValid("test-token")).thenReturn(true);
+        when(jwtService.extractUserId("test-token")).thenReturn("2");
+        when(userRepository.findById(2L)).thenReturn(Optional.of(teacher));
+
+        when(teacher.getId()).thenReturn(2L);
+        when(teacher.isActive()).thenReturn(true);
+        when(teacher.getAccessRole()).thenReturn(AccessRole.USER);
+        when(teacher.getUserType()).thenReturn(UserType.TEACHER);
+
+        UserResponse teacherResponse = new UserResponse(
+                2L,
+                "Test",
+                "Teacher",
+                "teacher@test.se",
+                UserType.TEACHER,
+                AccessRole.USER,
+                null, null, null, null, null, null, null, null
+        );
+
+        when(userService.getUserById(2L)).thenReturn(teacherResponse);
+
+        mockMvc.perform(delete("/api/weekly-schedules/1")
+                        .header(AUTHORIZATION, "Bearer test-token"))
+                .andExpect(status().isNoContent());
+    }
+
+
+    // Inloggad lärare ska kunna uppdatera en schemaavvikelse.
+    @Test
+    void updateOverrideShouldAllowAuthorizedTeacher() throws Exception {
+
+        User teacher = mock(User.class);
+
+        when(jwtService.isTokenValid("test-token")).thenReturn(true);
+        when(jwtService.extractUserId("test-token")).thenReturn("2");
+        when(userRepository.findById(2L)).thenReturn(Optional.of(teacher));
+
+        when(teacher.getId()).thenReturn(2L);
+        when(teacher.isActive()).thenReturn(true);
+        when(teacher.getAccessRole()).thenReturn(AccessRole.USER);
+        when(teacher.getUserType()).thenReturn(UserType.TEACHER);
+
+        mockMvc.perform(put("/api/schedule-overrides/1")
+                        .header(AUTHORIZATION, "Bearer test-token")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                            {
+                              "weeklyScheduleId": 1,
+                              "overrideType": "CANCEL",
+                              "validFrom": "2026-08-24",
+                              "validUntil": "2026-08-24",
+                              "note": "Uppdaterad schemaavvikelse"
+                            }
+                            """))
+                .andExpect(status().isOk());
+    }
+
+
+    // Inloggad lärare ska kunna ta bort en schemaavvikelse.
+    @Test
+    void deleteOverrideShouldAllowAuthorizedTeacher() throws Exception {
+
+        User teacher = mock(User.class);
+
+        when(jwtService.isTokenValid("test-token")).thenReturn(true);
+        when(jwtService.extractUserId("test-token")).thenReturn("2");
+        when(userRepository.findById(2L)).thenReturn(Optional.of(teacher));
+
+        when(teacher.getId()).thenReturn(2L);
+        when(teacher.isActive()).thenReturn(true);
+        when(teacher.getAccessRole()).thenReturn(AccessRole.USER);
+        when(teacher.getUserType()).thenReturn(UserType.TEACHER);
+
+        mockMvc.perform(delete("/api/schedule-overrides/1")
+                        .header(AUTHORIZATION, "Bearer test-token"))
+                .andExpect(status().isNoContent());
+    }
+
 }
