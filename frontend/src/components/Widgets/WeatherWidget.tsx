@@ -50,7 +50,7 @@ const WeatherWidget = ({ variant = "default" }: WeatherWidgetProps) => {
         const now = new Date(currentTime);
 
         return data.hourlyForecasts
-            .filter((forecast) => new Date(forecast.time) > now)
+            .filter(forecast => new Date(forecast.time) > now)
             .sort(
                 (a, b) =>
                     new Date(a.time).getTime() - new Date(b.time).getTime(),
@@ -86,7 +86,7 @@ const WeatherWidget = ({ variant = "default" }: WeatherWidgetProps) => {
             <div className={styles.infoWidgetContent}>
                 {isPending ? (
                     <ListSkeleton variant="list" count={2} />
-                ) : isError ? (
+                ) : isError && !data ? (
                     <ErrorState resource="väderinformationen" />
                 ) : variant === "public" ? (
                     /* Kompakt väderwidget för publik TV-skärm */
@@ -117,7 +117,7 @@ const WeatherWidget = ({ variant = "default" }: WeatherWidgetProps) => {
 
                         {/* Visar upp till fyra kommande prognoser */}
                         <div className={styles.publicWeatherForecasts}>
-                            {publicForecasts.map((forecast) => (
+                            {publicForecasts.map(forecast => (
                                 <div
                                     key={forecast.time}
                                     className={styles.publicWeatherForecastItem}
@@ -175,7 +175,7 @@ const WeatherWidget = ({ variant = "default" }: WeatherWidgetProps) => {
                         </div>
 
                         <div className={styles.weatherHourly}>
-                            {data.hourlyForecasts.map((forecast) => (
+                            {data.hourlyForecasts.map(forecast => (
                                 <div
                                     key={forecast.time}
                                     className={styles.weatherHourlyItem}

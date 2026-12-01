@@ -27,7 +27,7 @@ const ClassroomScheduleWidget = () => {
         );
     }
 
-    if (isError) {
+    if (isError && !data) {
         return (
             <section
                 className={`${styles.infoWidget} ${styles.classroomWidget}`}
