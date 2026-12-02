@@ -1,6 +1,5 @@
 import type { CreateNewsRequest } from "../types/CreateNewsRequest";
 import type { News } from "../types/News";
-import type { TargetAudience } from "../types/TargetAudience";
 import { API_URL, apiFetch } from "./api";
 
 export const publishNews = async (news: CreateNewsRequest) => {
@@ -52,16 +51,8 @@ export const getNews = async (
     return res.json();
 };
 
-
-export const getNewsById = async (
-    id: number,
-    audience: TargetAudience,
-): Promise<News> => {
-    const params = new URLSearchParams({
-        targetAudience: audience,
-    });
-
-    const res = await apiFetch(`/api/news/${id}?${params}`);
+export const getNewsById = async (id: number): Promise<News> => {
+    const res = await apiFetch(`/api/news/${id}`);
 
     if (!res.ok) {
         throw new Error(`Kunde inte hämta nyheten (${res.status}).`);
