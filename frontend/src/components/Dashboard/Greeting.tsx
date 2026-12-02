@@ -9,7 +9,13 @@ const Greeting = ({
     currentTime,
     isPublic = false,
 }: GreetingProps) => {
-    const hour = currentTime.getHours();
+    const hour = Number(
+        new Intl.DateTimeFormat("sv-SE", {
+            hour: "2-digit",
+            hourCycle: "h23",
+            timeZone: "Europe/Stockholm",
+        }).format(currentTime),
+    );
 
     let greeting: string;
 

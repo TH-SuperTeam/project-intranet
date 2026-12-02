@@ -104,6 +104,10 @@ public class ClassroomTodayService {
 
             bookings.sort(Comparator.comparing(ClassroomBookingResponse::startTime));
 
+            boolean hasHadBookingsToday = !bookings.isEmpty();
+
+            bookings.removeIf(b -> !currentTime.isBefore(b.endTime()));
+
             boolean occupiedNow = bookings.stream().anyMatch(b ->
                     !currentTime.isBefore(b.startTime())
                             && currentTime.isBefore(b.endTime()));
@@ -112,7 +116,8 @@ public class ClassroomTodayService {
                     classroom.getId(),
                     classroom.getName(),
                     occupiedNow ? ClassroomAvailability.OCCUPIED : ClassroomAvailability.FREE,
-                    bookings
+                    bookings,
+                    hasHadBookingsToday
             ));
         }
 

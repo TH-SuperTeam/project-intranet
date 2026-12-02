@@ -11,6 +11,7 @@ const DateTime = ({ currentTime }: DateTimeProps) => {
         day: "numeric",
         month: "long",
         year: "numeric",
+        timeZone: "Europe/Stockholm",
     }).format(currentTime);
 
     const date = formattedDate.charAt(0).toUpperCase() + formattedDate.slice(1);
@@ -18,6 +19,7 @@ const DateTime = ({ currentTime }: DateTimeProps) => {
     const time = new Intl.DateTimeFormat("sv-SE", {
         hour: "2-digit",
         minute: "2-digit",
+        timeZone: "Europe/Stockholm",
     }).format(currentTime);
 
     return (
