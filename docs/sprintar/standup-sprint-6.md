@@ -19,14 +19,15 @@
 |   Josefine   |    Ja     |   #201, #203   |  #221    |        |
 |   Mette   |    Ja     |   #168, #188, #189   |  #219    |        |
 
-## Onsdag ÅÅÅÅ-MM-DD
+## Onsdag 2026-12-02
 
 | Namn | Närvaro | Igår | Idag | Hinder |
 | ---- | ------- | ---- | ---- | ------ |
-|      |         |      |      |        |
-|      |         |      |      |        |
-|      |         |      |      |        |
-|      |         |      |      |        |
+|   Sofie   |    Ja     |   #190, #220  |   N/A - jobbar   |        |
+|   Inna   |     Ja    |   #215   |   #192   |        |
+|   Caroline   |     Ja    |   #169   |   Individuell reflektion   |        |
+|   Josefine   |    Ja     |  #221, #227  |  #229    |        |
+|   Mette   |    Ja     |   #219  |   Individuell reflektion   |        |
 
 ## Torsdag ÅÅÅÅ-MM-DD
 
