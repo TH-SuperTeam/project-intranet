@@ -40,7 +40,7 @@ class ClassroomTodayServiceTest {
             mock(ScheduleOverrideRepository.class);
 
     private final Clock clock = Clock.fixed(
-            Instant.parse("2026-11-23T09:30:00Z"),
+            Instant.parse("2026-11-23T08:30:00Z"),
             ZoneId.of("Europe/Stockholm")
     );
 
@@ -464,7 +464,7 @@ class ClassroomTodayServiceTest {
         LocalDate today = LocalDate.of(2026, 11, 30);
 
         Clock testClock = Clock.fixed(
-                Instant.parse("2026-11-30T09:30:00Z"),
+                Instant.parse("2026-11-30T08:30:00Z"),
                 ZoneId.of("Europe/Stockholm")
         );
 
@@ -537,6 +537,17 @@ class ClassroomTodayServiceTest {
 
         // Arrange
         LocalDate today = LocalDate.of(2026, 11, 23);
+        Clock testClock = Clock.fixed(
+                Instant.parse("2026-11-23T09:30:00Z"),
+                ZoneId.of("Europe/Stockholm")
+        );
+
+        ClassroomTodayService service = new ClassroomTodayService(
+                classroomRepository,
+                weeklyScheduleRepository,
+                scheduleOverrideRepository,
+                testClock
+        );
 
         Classroom occupiedClassroom = mock(Classroom.class);
         when(occupiedClassroom.getId()).thenReturn(10L);
@@ -569,7 +580,7 @@ class ClassroomTodayServiceTest {
                 .thenReturn(List.of(occupiedClassroom, freeClassroom));
 
         // Act
-        ClassroomTodayResponse response = classroomTodayService.getToday();
+        ClassroomTodayResponse response = service.getToday();
 
         // Assert
         assertEquals(2, response.classrooms().size());
