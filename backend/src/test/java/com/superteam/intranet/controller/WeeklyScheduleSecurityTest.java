@@ -18,8 +18,12 @@ import java.util.Optional;
 
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
-import static org.springframework.http.HttpHeaders.AUTHORIZATION;
+
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
+import org.junit.jupiter.params.provider.EnumSource;
+
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest;
@@ -27,6 +31,8 @@ import org.springframework.context.annotation.Import;
 import org.springframework.http.MediaType;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
+
+import static org.springframework.http.HttpHeaders.AUTHORIZATION;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
 
@@ -135,8 +141,10 @@ class WeeklyScheduleSecurityTest {
 
 
     // Inloggad lärare ska kunna skapa ett grundschema.
-    @Test
-    void createScheduleShouldAllowAuthorizedTeacher() throws Exception {
+    @ParameterizedTest
+    @EnumSource(AccessRole.class)
+    void createScheduleShouldAllowAuthorizedUser(AccessRole accessRole)
+            throws Exception {
 
         User teacher = mock(User.class);
 
@@ -146,7 +154,7 @@ class WeeklyScheduleSecurityTest {
 
         when(teacher.getId()).thenReturn(2L);
         when(teacher.isActive()).thenReturn(true);
-        when(teacher.getAccessRole()).thenReturn(AccessRole.USER);
+        when(teacher.getAccessRole()).thenReturn(accessRole);
         when(teacher.getUserType()).thenReturn(UserType.TEACHER);
 
         UserResponse teacherResponse = new UserResponse(
@@ -180,8 +188,9 @@ class WeeklyScheduleSecurityTest {
 
 
     // Inloggad lärare ska kunna skapa en schemaavvikelse.
-    @Test
-    void createOverrideShouldAllowAuthorizedTeacher() throws Exception {
+    @ParameterizedTest
+    @EnumSource(AccessRole.class)
+    void createOverrideShouldAllowAuthorizedUser(AccessRole accessRole) throws Exception {
 
         User teacher = mock(User.class);
 
@@ -191,7 +200,7 @@ class WeeklyScheduleSecurityTest {
 
         when(teacher.getId()).thenReturn(2L);
         when(teacher.isActive()).thenReturn(true);
-        when(teacher.getAccessRole()).thenReturn(AccessRole.USER);
+        when(teacher.getAccessRole()).thenReturn(accessRole);
         when(teacher.getUserType()).thenReturn(UserType.TEACHER);
 
         mockMvc.perform(post("/api/schedule-overrides")
@@ -211,8 +220,9 @@ class WeeklyScheduleSecurityTest {
 
 
     // Inloggad lärare ska kunna uppdatera ett grundschema.
-    @Test
-    void updateScheduleShouldAllowAuthorizedTeacher() throws Exception {
+    @ParameterizedTest
+    @EnumSource(AccessRole.class)
+    void updateScheduleShouldAllowAuthorizedUser(AccessRole accessRole) throws Exception {
 
         User teacher = mock(User.class);
 
@@ -222,7 +232,7 @@ class WeeklyScheduleSecurityTest {
 
         when(teacher.getId()).thenReturn(2L);
         when(teacher.isActive()).thenReturn(true);
-        when(teacher.getAccessRole()).thenReturn(AccessRole.USER);
+        when(teacher.getAccessRole()).thenReturn(accessRole);
         when(teacher.getUserType()).thenReturn(UserType.TEACHER);
 
         UserResponse teacherResponse = new UserResponse(
@@ -256,8 +266,9 @@ class WeeklyScheduleSecurityTest {
 
 
     // Inloggad lärare ska kunna ta bort ett grundschema.
-    @Test
-    void deleteScheduleShouldAllowAuthorizedTeacher() throws Exception {
+    @ParameterizedTest
+    @EnumSource(AccessRole.class)
+    void deleteScheduleShouldAllowAuthorizedUser(AccessRole accessRole) throws Exception {
 
         User teacher = mock(User.class);
 
@@ -267,7 +278,7 @@ class WeeklyScheduleSecurityTest {
 
         when(teacher.getId()).thenReturn(2L);
         when(teacher.isActive()).thenReturn(true);
-        when(teacher.getAccessRole()).thenReturn(AccessRole.USER);
+        when(teacher.getAccessRole()).thenReturn(accessRole);
         when(teacher.getUserType()).thenReturn(UserType.TEACHER);
 
         UserResponse teacherResponse = new UserResponse(
@@ -289,8 +300,9 @@ class WeeklyScheduleSecurityTest {
 
 
     // Inloggad lärare ska kunna uppdatera en schemaavvikelse.
-    @Test
-    void updateOverrideShouldAllowAuthorizedTeacher() throws Exception {
+    @ParameterizedTest
+    @EnumSource(AccessRole.class)
+    void updateOverrideShouldAllowAuthorizedUser(AccessRole accessRole) throws Exception {
 
         User teacher = mock(User.class);
 
@@ -300,7 +312,7 @@ class WeeklyScheduleSecurityTest {
 
         when(teacher.getId()).thenReturn(2L);
         when(teacher.isActive()).thenReturn(true);
-        when(teacher.getAccessRole()).thenReturn(AccessRole.USER);
+        when(teacher.getAccessRole()).thenReturn(accessRole);
         when(teacher.getUserType()).thenReturn(UserType.TEACHER);
 
         mockMvc.perform(put("/api/schedule-overrides/1")
@@ -320,8 +332,9 @@ class WeeklyScheduleSecurityTest {
 
 
     // Inloggad lärare ska kunna ta bort en schemaavvikelse.
-    @Test
-    void deleteOverrideShouldAllowAuthorizedTeacher() throws Exception {
+    @ParameterizedTest
+    @EnumSource(AccessRole.class)
+    void deleteOverrideShouldAllowAuthorizedUser(AccessRole accessRole) throws Exception {
 
         User teacher = mock(User.class);
 
@@ -331,7 +344,7 @@ class WeeklyScheduleSecurityTest {
 
         when(teacher.getId()).thenReturn(2L);
         when(teacher.isActive()).thenReturn(true);
-        when(teacher.getAccessRole()).thenReturn(AccessRole.USER);
+        when(teacher.getAccessRole()).thenReturn(accessRole);
         when(teacher.getUserType()).thenReturn(UserType.TEACHER);
 
         mockMvc.perform(delete("/api/schedule-overrides/1")
@@ -339,4 +352,55 @@ class WeeklyScheduleSecurityTest {
                 .andExpect(status().isNoContent());
     }
 
+    // Inloggad student ska inte kunna uppdatera scheman eller avvikelser.
+    @ParameterizedTest
+    @ValueSource(strings = {
+            "/api/weekly-schedules/1",
+            "/api/schedule-overrides/1"
+    })
+    void updateShouldReturnForbiddenWhenUserIsStudent(String endpoint)
+            throws Exception {
+
+        User student = mock(User.class);
+
+        when(jwtService.isTokenValid("test-token")).thenReturn(true);
+        when(jwtService.extractUserId("test-token")).thenReturn("1");
+        when(userRepository.findById(1L)).thenReturn(Optional.of(student));
+
+        when(student.getId()).thenReturn(1L);
+        when(student.isActive()).thenReturn(true);
+        when(student.getAccessRole()).thenReturn(AccessRole.USER);
+        when(student.getUserType()).thenReturn(UserType.STUDENT);
+
+        mockMvc.perform(put(endpoint)
+                        .header(AUTHORIZATION, "Bearer test-token")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{}"))
+                .andExpect(status().isForbidden());
+    }
+
+    // Inloggad student ska inte kunna ta bort scheman eller avvikelser.
+    @ParameterizedTest
+    @ValueSource(strings = {
+            "/api/weekly-schedules/1",
+            "/api/schedule-overrides/1"
+    })
+    void deleteShouldReturnForbiddenWhenUserIsStudent(String endpoint)
+            throws Exception {
+
+        User student = mock(User.class);
+
+        when(jwtService.isTokenValid("test-token")).thenReturn(true);
+        when(jwtService.extractUserId("test-token")).thenReturn("1");
+        when(userRepository.findById(1L)).thenReturn(Optional.of(student));
+
+        when(student.getId()).thenReturn(1L);
+        when(student.isActive()).thenReturn(true);
+        when(student.getAccessRole()).thenReturn(AccessRole.USER);
+        when(student.getUserType()).thenReturn(UserType.STUDENT);
+
+        mockMvc.perform(delete(endpoint)
+                        .header(AUTHORIZATION, "Bearer test-token"))
+                .andExpect(status().isForbidden());
+    }
 }
