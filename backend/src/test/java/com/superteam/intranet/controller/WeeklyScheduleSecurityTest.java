@@ -6,11 +6,9 @@ import com.superteam.intranet.controller.schedule.WeeklyScheduleController;
 import com.superteam.intranet.repository.user.UserRepository;
 import com.superteam.intranet.security.JwtService;
 import com.superteam.intranet.service.schedule.WeeklyScheduleService;
-import com.superteam.intranet.service.user.UserService;
 import com.superteam.intranet.model.user.AccessRole;
 import com.superteam.intranet.model.user.User;
 import com.superteam.intranet.model.user.UserType;
-import com.superteam.intranet.dto.user.shared.UserResponse;
 import com.superteam.intranet.controller.schedule.ScheduleOverrideController;
 import com.superteam.intranet.service.schedule.ScheduleOverrideService;
 
@@ -56,9 +54,6 @@ class WeeklyScheduleSecurityTest {
 
     @MockitoBean
     private ScheduleOverrideService scheduleOverrideService;
-
-    @MockitoBean
-    private UserService userService;
 
     @MockitoBean
     private JwtService jwtService;
@@ -140,7 +135,7 @@ class WeeklyScheduleSecurityTest {
     }
 
 
-    // Inloggad lärare ska kunna skapa ett grundschema.
+    // Lärare och administratörer ska kunna skapa ett grundschema.
     @ParameterizedTest
     @EnumSource(AccessRole.class)
     void createScheduleShouldAllowAuthorizedUser(AccessRole accessRole)
@@ -156,18 +151,6 @@ class WeeklyScheduleSecurityTest {
         when(teacher.isActive()).thenReturn(true);
         when(teacher.getAccessRole()).thenReturn(accessRole);
         when(teacher.getUserType()).thenReturn(UserType.TEACHER);
-
-        UserResponse teacherResponse = new UserResponse(
-                2L,
-                "Test",
-                "Teacher",
-                "teacher@test.se",
-                UserType.TEACHER,
-                AccessRole.USER,
-                null, null, null, null, null, null, null, null
-        );
-
-        when(userService.getUserById(2L)).thenReturn(teacherResponse);
 
         mockMvc.perform(post("/api/weekly-schedules")
                         .header(AUTHORIZATION, "Bearer test-token")
@@ -187,7 +170,7 @@ class WeeklyScheduleSecurityTest {
     }
 
 
-    // Inloggad lärare ska kunna skapa en schemaavvikelse.
+    // Lärare och administratörer ska kunna skapa en schemaavvikelse.
     @ParameterizedTest
     @EnumSource(AccessRole.class)
     void createOverrideShouldAllowAuthorizedUser(AccessRole accessRole) throws Exception {
@@ -219,7 +202,7 @@ class WeeklyScheduleSecurityTest {
     }
 
 
-    // Inloggad lärare ska kunna uppdatera ett grundschema.
+    // Lärare och administratörer ska kunna uppdatera ett grundschema.
     @ParameterizedTest
     @EnumSource(AccessRole.class)
     void updateScheduleShouldAllowAuthorizedUser(AccessRole accessRole) throws Exception {
@@ -234,18 +217,6 @@ class WeeklyScheduleSecurityTest {
         when(teacher.isActive()).thenReturn(true);
         when(teacher.getAccessRole()).thenReturn(accessRole);
         when(teacher.getUserType()).thenReturn(UserType.TEACHER);
-
-        UserResponse teacherResponse = new UserResponse(
-                2L,
-                "Test",
-                "Teacher",
-                "teacher@test.se",
-                UserType.TEACHER,
-                AccessRole.USER,
-                null, null, null, null, null, null, null, null
-        );
-
-        when(userService.getUserById(2L)).thenReturn(teacherResponse);
 
         mockMvc.perform(put("/api/weekly-schedules/1")
                         .header(AUTHORIZATION, "Bearer test-token")
@@ -265,7 +236,7 @@ class WeeklyScheduleSecurityTest {
     }
 
 
-    // Inloggad lärare ska kunna ta bort ett grundschema.
+    // Lärare och administratörer ska kunna ta bort ett grundschema.
     @ParameterizedTest
     @EnumSource(AccessRole.class)
     void deleteScheduleShouldAllowAuthorizedUser(AccessRole accessRole) throws Exception {
@@ -281,25 +252,13 @@ class WeeklyScheduleSecurityTest {
         when(teacher.getAccessRole()).thenReturn(accessRole);
         when(teacher.getUserType()).thenReturn(UserType.TEACHER);
 
-        UserResponse teacherResponse = new UserResponse(
-                2L,
-                "Test",
-                "Teacher",
-                "teacher@test.se",
-                UserType.TEACHER,
-                AccessRole.USER,
-                null, null, null, null, null, null, null, null
-        );
-
-        when(userService.getUserById(2L)).thenReturn(teacherResponse);
-
         mockMvc.perform(delete("/api/weekly-schedules/1")
                         .header(AUTHORIZATION, "Bearer test-token"))
                 .andExpect(status().isNoContent());
     }
 
 
-    // Inloggad lärare ska kunna uppdatera en schemaavvikelse.
+    // Lärare och administratörer ska kunna uppdatera en schemaavvikelse.
     @ParameterizedTest
     @EnumSource(AccessRole.class)
     void updateOverrideShouldAllowAuthorizedUser(AccessRole accessRole) throws Exception {
@@ -331,7 +290,7 @@ class WeeklyScheduleSecurityTest {
     }
 
 
-    // Inloggad lärare ska kunna ta bort en schemaavvikelse.
+    // Lärare och administratörer ska kunna ta bort en schemaavvikelse.
     @ParameterizedTest
     @EnumSource(AccessRole.class)
     void deleteOverrideShouldAllowAuthorizedUser(AccessRole accessRole) throws Exception {
