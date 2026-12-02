@@ -18,13 +18,13 @@ Ett webbaserat intranät för studenter och personal på Teknikhögskolan och V�
 
 ## Teamet
 
-| Namn             | GitHub |
-| ---------------- | ------ |
-| Inna Kuljanac    |    https://github.com/InnaKuljanac    |
-| Caroline Enggren |    https://github.com/CarolineEnggren    |
-| Josefine Asplund |    https://github.com/JosefineAsplund    |
-| Sofie Törnqvist  |    https://github.com/SofieTornqvist    |
-| Mette Karlsson   |    https://github.com/mettekarlsson    |
+| Namn             | GitHub                             |
+| ---------------- | ---------------------------------- |
+| Inna Kuljanac    | https://github.com/InnaKuljanac    |
+| Caroline Enggren | https://github.com/CarolineEnggren |
+| Josefine Asplund | https://github.com/JosefineAsplund |
+| Sofie Törnqvist  | https://github.com/SofieTornqvist  |
+| Mette Karlsson   | https://github.com/mettekarlsson   |
 
 ## Teknik
 
@@ -83,7 +83,7 @@ mysql -u root -p school_intranet -e "source docs/seed-demo.sql"
 - `docs/schema.sql` skapar alla tabeller.
 - `docs/seed-demo.sql` lägger in skolor, utbildningar, klasser, scheman, nyheter och [demokonton](#demokonton).
 
-Du kan också köra filerna i MySQL Workbench via *File → Run SQL Script*.
+Du kan också köra filerna i MySQL Workbench via _File → Run SQL Script_.
 
 **Viktigt:** `seed-demo.sql` innehåller konton med kända lösenord och är **endast till för lokal körning**. Kör den aldrig mot en delad eller riktig databas.
 
@@ -100,6 +100,16 @@ Det du behöver ändra:
 - `spring.datasource.password`: ditt eget MySQL-lösenord
 - `JWT_SECRET`: se nästa steg
 - `TRAFIKLAB_API_KEY`: se steg 5
+
+Valfri konfiguration för lokal utveckling:
+
+- `password-reset.log-reset-link`: sätt till `true` om du vill testa den simulerade lösenordsåterställningen lokalt. Loggningen är avstängd som standard av säkerhetsskäl.
+
+```properties
+password-reset.log-reset-link=true
+```
+
+Inställningen får endast aktiveras i en kontrollerad utvecklingsmiljö. Se [Testa återställning av lösenord](#testa-återställning-av-lösenord) för mer information.
 
 ### 4. Skapa en JWT-nyckel
 
@@ -180,20 +190,20 @@ CORS är konfigurerat för `http://localhost:5173`. Ändrar du frontendens port 
 
 Alla demokonton har samma lösenord: `Demo-losenord-123`
 
-| Roll | E-post | Kan |
-| ---- | ------ | --- |
-| Administratör (lärare) | `admin@example.com` | Allt, inklusive att skapa användare, nyheter och utbildningar |
-| Lärare | `larare@example.com` | Läsa, samt hantera scheman |
-| Student (Teknikhögskolan) | `student.th@example.com` | Läsa |
-| Student (Vårdyrkeshögskolan) | `student.vh@example.com` | Läsa |
+| Roll                         | E-post                   | Kan                                                           |
+| ---------------------------- | ------------------------ | ------------------------------------------------------------- |
+| Administratör (lärare)       | `admin@example.com`      | Allt, inklusive att skapa användare, nyheter och utbildningar |
+| Lärare                       | `larare@example.com`     | Läsa, samt hantera scheman                                    |
+| Student (Teknikhögskolan)    | `student.th@example.com` | Läsa                                                          |
+| Student (Vårdyrkeshögskolan) | `student.vh@example.com` | Läsa                                                          |
 
 ## Databas
 
 Schemat (tabeller, relationer, index och regler) beskrivs i [Databasschema](docs/databasschema.md). Själva SQL-filerna finns i `docs/`:
 
-| Fil | Innehåll |
-| --- | -------- |
-| `docs/schema.sql` | Tabellstruktur, ingen data |
+| Fil                  | Innehåll                   |
+| -------------------- | -------------------------- |
+| `docs/schema.sql`    | Tabellstruktur, ingen data |
 | `docs/seed-demo.sql` | Demodata för lokal körning |
 
 Att tänka på:
@@ -205,21 +215,27 @@ Att tänka på:
 
 Användare har en **typ** (`STUDENT`, `TEACHER`) och en **behörighet** (`USER`, `ADMIN`). Endast aktiva konton kan logga in. Studenter kan inte vara administratörer.
 
-| Område | Läsa | Skapa, ändra, ta bort |
-| ------ | ---- | --------------------- |
-| Inloggning och lösenordsåterställning (`/api/auth/**`) | Alla | Alla |
-| Väder, bussavgångar, publika nyheter, dagens klassrum | Alla (publikt) | |
-| Egen profil (`/api/users/me`) | Inloggad | Inloggad |
-| Användare (`/api/users`) | Inloggad. Administratörer ser även status och inaktiva användare. | Endast ADMIN |
-| Nyheter (`/api/news`) | Inloggad | Endast ADMIN |
-| Program, klasser och klassrum | Inloggad | Endast ADMIN |
-| Scheman och avvikelser | Inloggad | ADMIN och lärare |
+| Område                                                 | Läsa                                                              | Skapa, ändra, ta bort |
+| ------------------------------------------------------ | ----------------------------------------------------------------- | --------------------- |
+| Inloggning och lösenordsåterställning (`/api/auth/**`) | Alla                                                              | Alla                  |
+| Väder, bussavgångar, publika nyheter, dagens klassrum  | Alla (publikt)                                                    |                       |
+| Egen profil (`/api/users/me`)                          | Inloggad                                                          | Inloggad              |
+| Användare (`/api/users`)                               | Inloggad. Administratörer ser även status och inaktiva användare. | Endast ADMIN          |
+| Nyheter (`/api/news`)                                  | Inloggad                                                          | Endast ADMIN          |
+| Program, klasser och klassrum                          | Inloggad                                                          | Endast ADMIN          |
+| Scheman och avvikelser                                 | Inloggad                                                          | ADMIN och lärare      |
 
 ## Testa återställning av lösenord
 
-Funktionen "Glömt lösenord?" använder en **simulerad mejlsändning**. Ingen e-post skickas på riktigt. I stället skrivs återställningslänken ut i backendens konsol.
+Funktionen "Glömt lösenord?" använder en **simulerad mejlsändning** för lokal utveckling och demonstration. Ingen e-post skickas på riktigt. I stället kan återställningslänken skrivas ut i backendens konsol.
 
-1. Starta backend och frontend.
+Av säkerhetsskäl är loggningen avstängd som standard. För att testa funktionen lokalt behöver du lägga till följande i `application-local.properties`:
+
+```properties
+password-reset.log-reset-link=true
+```
+
+1. Starta backend och frontend. Om backend redan körs behöver den startas om efter konfigurationsändringen.
 2. Gå till `http://localhost:5173/login` och klicka på **Glömt lösenord?**.
 3. Ange e-postadressen till ett aktivt konto och skicka in.
 4. Leta i backendens terminal efter en rad som börjar med `Återställningslänk för ...` och kopiera länken.
@@ -231,29 +247,41 @@ Bra att veta:
 - Om du begär en ny länk slutar den förra att fungera.
 - Länkens adress byggs från `app.frontend-url` (som standard `http://localhost:5173`). Ändra den om frontend körs på en annan adress.
 - Av säkerhetsskäl visas alltid samma bekräftelse, oavsett om e-postadressen finns eller inte. Om kontot inte finns eller inte är aktivt loggas ingen länk.
-- Funktionen är inte produktionsklar, eftersom en riktig användare inte kan nå backendens konsol. Riktig mejlsändning är en framtida förbättring.
+- Om ingen återställningslänk visas, kontrollera att `password-reset.log-reset-link=true` finns i din lokala konfiguration och att backend har startats om.
+
+### Säkerhet och begränsningar
+
+En återställningslänk innehåller en känslig token som kan användas för att byta lösenord på ett användarkonto. Loggning av återställningslänkar får därför endast aktiveras i en kontrollerad utvecklingsmiljö och aldrig i produktion.
+
+När loggningen är avstängd kan användaren fortfarande begära lösenordsåterställning, men ingen återställningslänk levereras till användaren.
+
+Funktionen är därför inte produktionsklar. Riktig mejlsändning och säker leverans av återställningslänkar är framtida förbättringar.
+
+Läs mer om säkerhetsrisker och kända begränsningar i [Säkerhet och autentisering](docs/sakerhet.md).
 
 ## Felsökning
 
-| Problem | Trolig orsak och lösning |
-| ------- | ------------------------ |
-| `Public Key Retrieval is not allowed` | Lägg till `?allowPublicKeyRetrieval=true` sist i `spring.datasource.url`. |
-| Backend startar inte och nämner en tabell eller kolumn | Schemat är inte importerat eller är gammalt. Kör om `docs/schema.sql` på en tom databas. |
-| `Could not resolve placeholder 'JWT_SECRET'` | `application-local.properties` saknas eller saknar `JWT_SECRET`. |
-| Fel vid import av `schema.sql` | Kontrollera att du kör MySQL 8. |
-| Inloggningen misslyckas | Kontrollera att `docs/seed-demo.sql` är importerad och att du använder rätt demokonto. |
-| `npm` känns igen inte | Installera Node.js och kontrollera att du står i `frontend`-mappen. |
+| Problem                                                | Trolig orsak och lösning                                                                                                                           |
+| ------------------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `Public Key Retrieval is not allowed`                  | Lägg till `?allowPublicKeyRetrieval=true` sist i `spring.datasource.url`.                                                                          |
+| Backend startar inte och nämner en tabell eller kolumn | Schemat är inte importerat eller är gammalt. Kör om `docs/schema.sql` på en tom databas.                                                           |
+| `Could not resolve placeholder 'JWT_SECRET'`           | `application-local.properties` saknas eller saknar `JWT_SECRET`.                                                                                   |
+| Fel vid import av `schema.sql`                         | Kontrollera att du kör MySQL 8.                                                                                                                    |
+| Inloggningen misslyckas                                | Kontrollera att `docs/seed-demo.sql` är importerad och att du använder rätt demokonto.                                                             |
+| Ingen återställningslänk visas i backendens terminal   | Kontrollera att kontot är aktivt, att `password-reset.log-reset-link=true` finns i `application-local.properties` och att backend har startats om. |
+| `npm` känns igen inte                                  | Installera Node.js och kontrollera att du står i `frontend`-mappen.                                                                                |
 
 ## Dokumentation
 
-| Dokument                                         | Innehåll                                        |
-| ------------------------------------------------ | ----------------------------------------------- |
-| [Gruppkontrakt](docs/gruppkontrakt.md)           | Hur vi samarbetar                               |
-| [Definition of Done](docs/definition-of-done.md) | När en story räknas som klar                    |
-| [MVP](docs/mvp.md)                               | Vad som ingår i första versionen                |
-| [Databasschema](docs/databasschema.md)           | Tabeller, relationer, index och regler          |
-| [Beslutslogg](docs/beslutslogg.md)               | Viktiga beslut och varför                       |
-| [Sprintar](docs/sprintar/)                       | Planning, standups, review och retro per sprint |
+| Dokument                                         | Innehåll                                               |
+| ------------------------------------------------ | ------------------------------------------------------ |
+| [Gruppkontrakt](docs/gruppkontrakt.md)           | Hur vi samarbetar                                      |
+| [Definition of Done](docs/definition-of-done.md) | När en story räknas som klar                           |
+| [MVP](docs/mvp.md)                               | Vad som ingår i första versionen                       |
+| [Databasschema](docs/databasschema.md)           | Tabeller, relationer, index och regler                 |
+| [Beslutslogg](docs/beslutslogg.md)               | Viktiga beslut och varför                              |
+| [Säkerhet och autentisering](docs/sakerhet.md)   | Säkerhetsrisker, autentisering och kända begränsningar |
+| [Sprintar](docs/sprintar/)                       | Planning, standups, review och retro per sprint        |
 
 ## Board
 
