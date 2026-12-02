@@ -46,13 +46,3 @@ export const publicApiFetch = async (
 ): Promise<Response> => {
     return fetch(`${API_URL}${path}`, options);
 };
-
-export async function testConnection(): Promise<string> {
-    const response = await publicApiFetch("/api/test");
-
-    if (!response.ok) {
-        throw new Error(`Backend svarade med status ${response.status}`);
-    }
-
-    return response.text();
-}
