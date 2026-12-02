@@ -9,6 +9,9 @@ export function useTransport() {
         // Uppdaterar avgångarna varje minut
         refetchInterval: 60 * 1000,
 
+        // Uppdaterar även när fliken är i bakgrunden
+        refetchIntervalInBackground: true,
+
         // Betraktar bussinformationen som aktuell i en minut
         staleTime: 60 * 1000,
 
