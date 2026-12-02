@@ -55,7 +55,7 @@ public class AuthService {
         return new LoginResponse(token, "Bearer");
     }
 
-    // Samma svar används för okänt konto, fel lösenord och inaktivt konto.
+    // Samma felmeddelande används för okänt konto och felaktigt lösenord.
     private ResponseStatusException invalidCredentials() {
 
         return new ResponseStatusException(

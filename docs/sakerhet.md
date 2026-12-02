@@ -116,3 +116,50 @@ produktionsmiljö behöver en säker leveransmekanism implementeras.
   motverka missbruk.
 - Säkerställa att användaren får korrekt återkoppling om
   återställningsfunktionen inte är tillgänglig.
+
+---
+
+## JWT och utloggning
+
+### Nuvarande implementation
+
+Vid utloggning tas användarens JWT bort från sessionStorage.
+Frontend återställer autentiseringsstate och tömmer
+TanStack Query-cachen.
+
+Backend använder stateless JWT-autentisering och har ingen
+mekanism för att återkalla tidigare utfärdade tokens vid
+utloggning.
+
+### Säkerhetsrisk
+
+En tidigare utfärdad JWT kan fortfarande vara giltig efter
+att användaren har loggat ut, fram till dess utgångstid.
+
+Om en obehörig person har kommit över en giltig token kan
+den användas för autentiserade API-anrop även efter att
+användaren har loggat ut.
+
+### Befintliga säkerhetsåtgärder
+
+- Tokens har en begränsad giltighetstid.
+- Tokens signeras och verifieras av backend.
+- Användarens aktuella status och behörigheter kontrolleras
+  mot databasen vid autentiserade API-anrop.
+- Inaktiva användarkonton nekas autentisering även om
+  deras token ännu inte har löpt ut.
+
+### Känd begränsning
+
+Utloggning avslutar sessionen i frontend men återkallar
+inte tidigare utfärdade tokens i backend.
+
+Denna begränsning accepteras inom ramen för skolprojektet.
+
+### Möjliga framtida förbättringar
+
+- Införa en spärrlista för återkallade tokens.
+- Använda kortlivade access tokens tillsammans med
+  refresh tokens.
+- Införa möjlighet att återkalla samtliga aktiva
+  sessioner för en användare.
