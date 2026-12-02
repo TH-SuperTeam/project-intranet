@@ -1,8 +1,10 @@
 # Kopiera till application-local.properties och fyll i dina egna värden.
 # application-local.properties ska ALDRIG pushas till GitHub.
 
-# Enzonic database password
-DB_PASSWORD=
+# Lokal databas
+spring.datasource.url=jdbc:mysql://localhost:3306/school_intranet
+spring.datasource.username=root
+spring.datasource.password=DITT_MYSQL_LÖSENORD
 
 # Enable simulated password reset for local development only
 password-reset.log-reset-link=true
