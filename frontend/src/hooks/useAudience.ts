@@ -1,5 +1,5 @@
 import { useContext } from "react";
-import { AudienceContext } from "../contexts/AudienceContext";
+import { AudienceContext } from "../contexts/AudienceContext.ts";
 
 // Egen hook som sidorna anropar för att läsa värdet.
 // Då behöver ingen sida känna till hur contexten är uppbyggd.

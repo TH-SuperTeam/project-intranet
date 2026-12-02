@@ -1,7 +1,7 @@
 
 import { Navigate, Outlet } from "react-router-dom";
-import { useAuth } from "../../hooks/useAuth";
-import { AccessRole } from "../../types/AccessRole";
+import { useAuth } from "../../hooks/auth/useAuth.ts";
+import { AccessRole } from "../../types/users/AccessRole.ts";
 
 const AdminRoute = () => {
     const { user } = useAuth();
