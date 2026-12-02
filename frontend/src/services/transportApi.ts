@@ -1,8 +1,8 @@
 import type { Departure } from "../types/Departure";
-import { API_URL } from "./api";
+import { publicApiFetch } from "./api";
 
 export async function getTransport(): Promise<Array<Departure>> {
-    const response = await fetch(`${API_URL}/api/transport/departures`);
+    const response = await publicApiFetch("/api/transport/departures");
 
     if (!response.ok) {
         throw new Error("Kunde inte hämta bussinformationen.");

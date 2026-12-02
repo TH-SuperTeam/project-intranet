@@ -1,11 +1,10 @@
 import { useQuery } from "@tanstack/react-query";
 import { getNewsById } from "../../services/newsApi";
-import type { TargetAudience } from "../../types/TargetAudience";
 
-const useNewsById = (id: number, audience: TargetAudience) => {
+const useNewsById = (id: number) => {
     return useQuery({
-        queryKey: ["news", id, audience],
-        queryFn: () => getNewsById(id, audience),
+        queryKey: ["news", id],
+        queryFn: () => getNewsById(id),
     });
 };
 
