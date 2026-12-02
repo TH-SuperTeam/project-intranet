@@ -1,6 +1,6 @@
 import type { CreateNewsRequest } from "../types/CreateNewsRequest";
 import type { News } from "../types/News";
-import { API_URL, apiFetch } from "./api";
+import { apiFetch, publicApiFetch } from "./api";
 
 export const publishNews = async (news: CreateNewsRequest) => {
     const res = await apiFetch("/api/news", {
@@ -91,7 +91,7 @@ export const deleteNews = async (id: number): Promise<void> => {
 };
 
 export const getPublicNews = async (): Promise<PaginatedNews> => {
-    const res = await fetch(`${API_URL}/api/public/news`);
+    const res = await publicApiFetch("/api/public/news");
 
     if (!res.ok) {
         throw new Error(`Kunde inte hämta publika nyheter (${res.status}).`);
