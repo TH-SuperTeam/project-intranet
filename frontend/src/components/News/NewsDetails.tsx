@@ -1,14 +1,14 @@
-import type { News } from "../../types/News";
-import BackLink from "../common/BackLink";
+import type { News } from "../../types/news/News.ts";
+import BackLink from "../common/navigation/BackLink.tsx";
 import styles from "./News.module.css";
-import { useDeleteNews } from "../../hooks/NewsHooks/useDeleteNews";
-import ConfirmDialog from "../common/ConfirmDialog";
+import { useDeleteNews } from "../../hooks/news/useDeleteNews.ts";
+import ConfirmDialog from "../common/dialogs/ConfirmDialog.tsx";
 
-import DeleteButton from "../common/DeleteButton";
-import EditButton from "../common/EditButton";
-import NewsImage from "../common/NewsImage";
+import DeleteButton from "../common/buttons/DeleteButton.tsx";
+import EditButton from "../common/buttons/EditButton.tsx";
+import NewsImage from "../common/media/NewsImage.tsx";
 import { useState } from "react";
-import { useCanManageNews } from "../../hooks/NewsHooks/useCanManageNews";
+import { useCanManageNews } from "../../hooks/news/useCanManageNews.ts";
 import { useLocation } from "react-router-dom";
 
 interface NewsDetailsProps {

@@ -1,9 +1,9 @@
 import { Megaphone } from "lucide-react";
-import { usePublicNews } from "../../hooks/NewsHooks/usePublicNews";
+import { usePublicNews } from "../../hooks/news/usePublicNews.ts";
 import styles from "./Widgets.module.css";
-import NewsImage from "../common/NewsImage";
-import { ListSkeleton } from "../Loaders/Skeletons/ListSkeleton";
-import ErrorState from "../errors/ErrorState";
+import NewsImage from "../common/media/NewsImage.tsx";
+import { ListSkeleton } from "../common/loaders/skeletons/ListSkeleton/ListSkeleton.tsx";
+import ErrorState from "../common/errors/ErrorState/ErrorState.tsx";
 
 const PublicNewsWidget = () => {
     const { data: news, isPending, isError } = usePublicNews();

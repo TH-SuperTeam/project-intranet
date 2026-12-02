@@ -1,12 +1,12 @@
 import { Link } from "react-router-dom";
 import styles from "./Users.module.css";
-import type { User } from "../../types/User";
-import { Status } from "../../types/Status";
-import type { PublicUser } from "../../types/PublicUser";
-import { useAuth } from "../../hooks/useAuth";
-import UserAvatar from "../common/UserAvatar";
-import UserBadges from "../common/UserBadges";
-import CopyEmailButton from "../common/CopyEmailButton";
+import type { User } from "../../types/users/User.ts";
+import { Status } from "../../types/users/Status.ts";
+import type { PublicUser } from "../../types/users/PublicUser.ts";
+import { useAuth } from "../../hooks/auth/useAuth.ts";
+import UserAvatar from "../common/media/UserAvatar.tsx";
+import UserBadges from "../common/media/UserBadges.tsx";
+import CopyEmailButton from "../common/buttons/CopyEmailButton/CopyEmailButton.tsx";
 
 interface UserCardProps {
     user: User | PublicUser;

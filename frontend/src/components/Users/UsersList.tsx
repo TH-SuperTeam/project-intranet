@@ -1,9 +1,9 @@
-import type { PublicUser } from "../../types/PublicUser"
-import type { User } from "../../types/User"
-import UserCard from "./UserCard"
+import type { PublicUser } from "../../types/users/PublicUser.ts"
+import type { User } from "../../types/users/User.ts"
+import UserCard from "./UserCard.tsx"
 import styles from "./Users.module.css"
-import { ListSkeleton } from "../Loaders/Skeletons/ListSkeleton"
-import ErrorState from "../errors/ErrorState"
+import { ListSkeleton } from "../common/loaders/skeletons/ListSkeleton/ListSkeleton.tsx"
+import ErrorState from "../common/errors/ErrorState/ErrorState.tsx"
 
 interface UserListProps {
   users: (User | PublicUser)[]

@@ -1,8 +1,8 @@
 import { Users } from "lucide-react";
-import type { SchoolClass } from "../../types/SchoolClass";
-import EditButton from "../common/EditButton";
-import ArchiveButton from "../common/ArchiveButton";
-import DeleteButton from "../common/DeleteButton";
+import type { SchoolClass } from "../../types/school/SchoolClass.ts";
+import EditButton from "../common/buttons/EditButton.tsx";
+import ArchiveButton from "../common/buttons/ArchiveButton.tsx";
+import DeleteButton from "../common/buttons/DeleteButton.tsx";
 import styles from "./Education.module.css";
 
 type SchoolClassRowProps = {

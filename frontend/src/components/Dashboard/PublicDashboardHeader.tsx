@@ -1,8 +1,8 @@
-import Logo from "../common/Logo";
-import Greeting from "./Greeting";
-import DateTime from "./DateTime";
+import Logo from "../common/media/Logo.tsx";
+import Greeting from "./Greeting.tsx";
+import DateTime from "./DateTime.tsx";
 import styles from "./Dashboard.module.css";
-import { useCurrentTime } from "../../hooks/useCurrentTime";
+import { useCurrentTime } from "../../hooks/useCurrentTime.ts";
 
 const PublicDashboardHeader = () => {
     const currentTime = useCurrentTime();

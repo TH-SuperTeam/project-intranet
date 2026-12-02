@@ -1,7 +1,7 @@
 import { Link, useLocation } from "react-router-dom";
-import type { News } from "../../types/News";
+import type { News } from "../../types/news/News.ts";
 import styles from "./News.module.css";
-import NewsImage from "../common/NewsImage";
+import NewsImage from "../common/media/NewsImage.tsx";
 
 interface NewsCardProps {
     news: News;

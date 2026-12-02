@@ -1,10 +1,10 @@
 import type { RefObject } from "react"
 import { ChevronLeft, ChevronRight } from "lucide-react"
-import type { Classroom } from "../../types/Classroom"
-import type { SchoolClass } from "../../types/SchoolClass"
-import styles from "../../pages/SchedulePage.module.css"
-import type { ScheduleView } from "../../types/ScheduleView"
-import { getDateKey } from "../../utils/schedule/scheduleUtils"
+import type { Classroom } from "../../types/schedule/Classroom.ts"
+import type { SchoolClass } from "../../types/school/SchoolClass.ts"
+import styles from "./Schedule.module.css"
+import type { ScheduleView } from "../../types/schedule/ScheduleView.ts"
+import { getDateKey } from "../../utils/schedule/scheduleUtils.ts"
 
 type Props = {
   view: ScheduleView

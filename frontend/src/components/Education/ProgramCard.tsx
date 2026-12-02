@@ -1,11 +1,11 @@
 import { GraduationCap, Plus } from "lucide-react";
-import type { Program } from "../../types/Program";
-import type { SchoolClass } from "../../types/SchoolClass";
-import SchoolClassRow from "./SchoolClassRow";
-import EditButton from "../common/EditButton";
-import CreateButton from "../common/CreateButton";
-import ArchiveButton from "../common/ArchiveButton";
-import DeleteButton from "../common/DeleteButton";
+import type { Program } from "../../types/school/Program.ts";
+import type { SchoolClass } from "../../types/school/SchoolClass.ts";
+import SchoolClassRow from "./SchoolClassRow.tsx";
+import EditButton from "../common/buttons/EditButton.tsx";
+import CreateButton from "../common/buttons/CreateButton.tsx";
+import ArchiveButton from "../common/buttons/ArchiveButton.tsx";
+import DeleteButton from "../common/buttons/DeleteButton.tsx";
 import styles from "./Education.module.css";
 
 type ProgramCardProps = {

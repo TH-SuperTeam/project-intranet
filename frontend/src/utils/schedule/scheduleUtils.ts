@@ -1,5 +1,5 @@
-import type { ScheduleOverride } from "../../types/ScheduleOverride"
-import type { WeeklySchedule } from "../../types/WeeklySchedule"
+import type { ScheduleOverride } from "../../types/schedule/ScheduleOverride.ts"
+import type { WeeklySchedule } from "../../types/schedule/WeeklySchedule.ts"
 
 export const shortWeekdays = ["Mån", "Tis", "Ons", "Tor", "Fre", "Lör", "Sön"]
 

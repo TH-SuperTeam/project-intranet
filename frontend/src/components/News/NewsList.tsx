@@ -1,11 +1,11 @@
-import NewsCard from "./NewsCard"
-import type { TargetAudience } from "../../types/TargetAudience"
+import NewsCard from "./NewsCard.tsx"
+import type { TargetAudience } from "../../types/users/TargetAudience.ts"
 import styles from "./News.module.css"
-import { useNews } from "../../hooks/NewsHooks/useNews"
+import { useNews } from "../../hooks/news/useNews.ts"
 import { useSearchParams } from "react-router-dom"
-import Pagination from "../common/Pagination"
-import { ListSkeleton } from "../Loaders/Skeletons/ListSkeleton"
-import ErrorState from "../errors/ErrorState"
+import Pagination from "../common/navigation/Pagination/Pagination.tsx"
+import { ListSkeleton } from "../common/loaders/skeletons/ListSkeleton/ListSkeleton.tsx"
+import ErrorState from "../common/errors/ErrorState/ErrorState.tsx"
 
 type NewsListProps = {
   audience: TargetAudience

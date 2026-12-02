@@ -1,10 +1,10 @@
-import Greeting from "./Greeting";
-import DateTime from "./DateTime";
+import Greeting from "./Greeting.tsx";
+import DateTime from "./DateTime.tsx";
 import styles from "./Dashboard.module.css";
-import { useCurrentTime } from "../../hooks/useCurrentTime";
-import UserAvatar from "../common/UserAvatar";
+import { useCurrentTime } from "../../hooks/useCurrentTime.ts";
+import UserAvatar from "../common/media/UserAvatar.tsx";
 import { Link } from "react-router-dom";
-import type { SchoolName } from "../../types/SchoolName";
+import type { SchoolName } from "../../types/school/SchoolName.ts";
 
 interface DashboardHeaderProps {
     firstName: string;

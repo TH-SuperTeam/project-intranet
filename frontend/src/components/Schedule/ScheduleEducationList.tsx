@@ -1,8 +1,8 @@
 import { Pencil, Trash2 } from "lucide-react"
-import type { WeeklySchedule } from "../../types/WeeklySchedule"
-import styles from "../../pages/SchedulePage.module.css"
-import type { EducationScheduleGroup } from "../../types/ScheduleView"
-import { formatTime, shortWeekdays } from "../../utils/schedule/scheduleUtils"
+import type { WeeklySchedule } from "../../types/schedule/WeeklySchedule.ts"
+import styles from "./Schedule.module.css"
+import type { EducationScheduleGroup } from "../../types/schedule/ScheduleView.ts"
+import { formatTime, shortWeekdays } from "../../utils/schedule/scheduleUtils.ts"
 
 type Props = {
   groups: EducationScheduleGroup[]

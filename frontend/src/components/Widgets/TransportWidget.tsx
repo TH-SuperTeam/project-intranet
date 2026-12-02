@@ -1,6 +1,6 @@
 import { BusFront } from "lucide-react";
 import styles from "./Widgets.module.css";
-import DepartureList from "./DepartureList";
+import DepartureList from "./DepartureList.tsx";
 
 const TransportWidget = () => {
     return (

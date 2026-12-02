@@ -52,7 +52,7 @@
     z-index: -1;
     pointer-events: none;
 
-    background-image: url("../../assets/red-school-building.png");
+    background-image: url("../../assets/images/red-school-building.png");
     background-repeat: no-repeat;
     background-size: auto 130%;
     background-position: right center;
@@ -101,7 +101,7 @@
 }
 
 .thHeader::before {
-    background-image: url("../../assets/lilac-school-building.png");
+    background-image: url("../../assets/images/lilac-school-building.png");
     opacity: 1;
 }
 

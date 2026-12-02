@@ -1,5 +1,5 @@
 import styles from "./Widgets.module.css";
-import type { Departure } from "../../types/Departure";
+import type { Departure } from "../../types/transport/Departure.ts";
 
 interface DepartureCardProps {
     departure: Departure;

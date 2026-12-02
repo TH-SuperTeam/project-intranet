@@ -1,10 +1,10 @@
-import WeatherIcon from "./WeatherIcon";
-import { useWeather } from "../../hooks/useWeather";
+import WeatherIcon from "./WeatherIcon.tsx";
+import { useWeather } from "../../hooks/weather/useWeather.ts";
 import styles from "./Widgets.module.css";
 import { Wind, CloudSun } from "lucide-react";
 import { useEffect, useState } from "react";
-import { ListSkeleton } from "../Loaders/Skeletons/ListSkeleton";
-import ErrorState from "../errors/ErrorState";
+import { ListSkeleton } from "../common/loaders/skeletons/ListSkeleton/ListSkeleton.tsx";
+import ErrorState from "../common/errors/ErrorState/ErrorState.tsx";
 
 // Omvandlar vindriktning i grader till väderstreck
 function getWindDirection(degrees: number): string {

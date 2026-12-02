@@ -1,9 +1,9 @@
 import { Pencil } from "lucide-react"
-import type { Classroom } from "../../types/Classroom"
-import type { WeeklySchedule } from "../../types/WeeklySchedule"
-import styles from "../../pages/SchedulePage.module.css"
-import type { DisplayLesson } from "../../types/ScheduleView"
-import { formatTime, getOverrideLabel } from "../../utils/schedule/scheduleUtils"
+import type { Classroom } from "../../types/schedule/Classroom.ts"
+import type { WeeklySchedule } from "../../types/schedule/WeeklySchedule.ts"
+import styles from "./Schedule.module.css"
+import type { DisplayLesson } from "../../types/schedule/ScheduleView.ts"
+import { formatTime, getOverrideLabel } from "../../utils/schedule/scheduleUtils.ts"
 
 type Props = {
   rooms: Classroom[]

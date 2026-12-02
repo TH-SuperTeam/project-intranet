@@ -1,8 +1,8 @@
 import { Pencil, Trash2 } from "lucide-react"
-import type { ScheduleOverride } from "../../types/ScheduleOverride"
-import type { WeeklySchedule } from "../../types/WeeklySchedule"
-import styles from "../../pages/SchedulePage.module.css"
-import { formatTime, getOverrideLabel } from "../../utils/schedule/scheduleUtils"
+import type { ScheduleOverride } from "../../types/schedule/ScheduleOverride.ts"
+import type { WeeklySchedule } from "../../types/schedule/WeeklySchedule.ts"
+import styles from "./Schedule.module.css"
+import { formatTime, getOverrideLabel } from "../../utils/schedule/scheduleUtils.ts"
 
 type Props = {
   overrides: ScheduleOverride[]

@@ -1,7 +1,7 @@
 import { CalendarDays } from "lucide-react";
-import { useClassroomsToday } from "../../hooks/ScheduleHooks/useClassroomsToday";
+import { useClassroomsToday } from "../../hooks/schedule/useClassroomsToday.ts";
 import styles from "./Widgets.module.css";
-import ErrorState from "../errors/ErrorState";
+import ErrorState from "../common/errors/ErrorState/ErrorState.tsx";
 
 const formatTime = (time: string) => time.slice(0, 5);
 

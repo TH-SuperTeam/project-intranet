@@ -1,10 +1,10 @@
 import styles from "./Widgets.module.css";
-import DepartureCard from "./DepartureCard";
-import type { Departure } from "../../types/Departure";
-import { useTransport } from "../../hooks/useTransport";
+import DepartureCard from "./DepartureCard.tsx";
+import type { Departure } from "../../types/transport/Departure.ts";
+import { useTransport } from "../../hooks/transport/useTransport.ts";
 import { useEffect, useState } from "react";
-import ErrorState from "../errors/ErrorState";
-import { ListSkeleton } from "../Loaders/Skeletons/ListSkeleton";
+import ErrorState from "../common/errors/ErrorState/ErrorState.tsx";
+import { ListSkeleton } from "../common/loaders/skeletons/ListSkeleton/ListSkeleton.tsx";
 
 const DepartureList = () => {
     const { data: departures, isPending, isError } = useTransport();

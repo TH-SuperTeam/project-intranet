@@ -1,5 +1,5 @@
-import { isDaytime } from "../../utils/weatherUtils"
-import { getWeatherIcon } from "./weatherIcons"
+import { isDaytime } from "../../utils/weatherUtils.ts"
+import { getWeatherIcon } from "./weatherIcons.ts"
 
 type WeatherIconProps = {
 	weatherCode: number

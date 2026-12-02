@@ -1,5 +1,5 @@
-import ConfirmDialog from "../common/ConfirmDialog";
-import type { useEducationActions } from "../../hooks/EducationHooks/useEducationActions";
+import ConfirmDialog from "../common/dialogs/ConfirmDialog.tsx";
+import type { useEducationActions } from "../../hooks/education/useEducationActions.ts";
 
 type EducationConfirmDialogsProps = {
     actions: ReturnType<typeof useEducationActions>;
