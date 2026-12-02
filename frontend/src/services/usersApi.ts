@@ -196,10 +196,6 @@ export const changePassword = async (
         );
     }
 
-    if (res.status === 401) {
-        throw new Error("Din session har gått ut. Logga in igen.");
-    }
-
     if (!res.ok) {
         throw new Error("Kunde inte ändra lösenordet.");
     }
