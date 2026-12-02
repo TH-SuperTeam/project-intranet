@@ -32,17 +32,25 @@ public class PasswordResetService {
     private static final Logger log = LoggerFactory.getLogger(PasswordResetService.class);
     private final long expirationMinutes;
     private final String frontendUrl;
+    private final boolean logResetLink;
 
     private static final SecureRandom secureRandom = new SecureRandom();
 
 
-    public PasswordResetService(UserRepository userRepository, PasswordResetTokenRepository passwordResetTokenRepository, PasswordEncoder passwordEncoder, @Value("${password-reset.expiration-minutes}") long expirationMinutes,
-                                @Value("${app.frontend-url}") String frontendUrl) {
+    public PasswordResetService(
+            UserRepository userRepository,
+            PasswordResetTokenRepository passwordResetTokenRepository,
+            PasswordEncoder passwordEncoder,
+            @Value("${password-reset.expiration-minutes}") long expirationMinutes,
+            @Value("${app.frontend-url}") String frontendUrl,
+            @Value("${password-reset.log-reset-link:false}") boolean logResetLink) {
+
         this.userRepository = userRepository;
         this.passwordResetTokenRepository = passwordResetTokenRepository;
         this.passwordEncoder = passwordEncoder;
         this.expirationMinutes = expirationMinutes;
         this.frontendUrl = frontendUrl;
+        this.logResetLink = logResetLink;
     }
 
     @Transactional
@@ -72,8 +80,9 @@ public class PasswordResetService {
 
         passwordResetTokenRepository.save(resetToken);
 
-        log.info("Återställningslänk för {}: {}/reset-password?token={}",
-                user.getEmail(), frontendUrl, rawToken);
+        if (logResetLink)
+            log.info("Återställningslänk för {}: {}/reset-password?token={}",
+                    user.getEmail(), frontendUrl, rawToken);
 
     }
 
