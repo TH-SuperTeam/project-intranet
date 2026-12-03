@@ -1,9 +1,9 @@
 import { useEffect, useState, type ReactNode } from "react";
-import { AuthContext } from "./AuthContext";
-import { login, getCurrentUser, logoutRequest } from "../services/authApi";
-import type { AuthUser } from "../types/AuthUser";
-import type { LoginRequest } from "../types/LoginRequest";
-import { TOKEN_KEY } from "../services/api";
+import { AuthContext } from "./AuthContext.ts";
+import { login, getCurrentUser, logoutRequest } from "../services/auth/authApi.ts";
+import type { AuthUser } from "../types/auth/AuthUser.ts";
+import type { LoginRequest } from "../types/auth/LoginRequest.ts";
+import { TOKEN_KEY } from "../services/api.ts";
 import { useQueryClient } from "@tanstack/react-query";
 
 export const AuthProvider = ({ children }: { children: ReactNode }) => {

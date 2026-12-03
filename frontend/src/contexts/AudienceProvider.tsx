@@ -1,9 +1,9 @@
 
 import type { ReactNode } from "react";
-import { AudienceContext } from "./AudienceContext";
-import { TargetAudience } from "../types/TargetAudience";
-import { UserType } from "../types/UserType";
-import { useAuth } from "../hooks/useAuth";
+import { AudienceContext } from "./AudienceContext.ts";
+import { TargetAudience } from "../types/users/TargetAudience.ts";
+import { UserType } from "../types/users/UserType.ts";
+import { useAuth } from "../hooks/auth/useAuth.ts";
 
 export const AudienceProvider = ({ children }: { children: ReactNode }) => {
     const { user } = useAuth();

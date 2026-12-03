@@ -1,6 +1,6 @@
 import { Navigate, Outlet, useLocation } from "react-router-dom"
-import { useAuth } from "../../hooks/useAuth"
-import { PacmanSpinner } from "../Loaders/Spinners/PacmanSpinner"
+import { useAuth } from "../../hooks/auth/useAuth.ts"
+import { PacmanSpinner } from "../common/loaders/spinners/PacmanSpinner.tsx"
 
 const ProtectedRoute = () => {
   const { isAuthenticated, isLoading } = useAuth()

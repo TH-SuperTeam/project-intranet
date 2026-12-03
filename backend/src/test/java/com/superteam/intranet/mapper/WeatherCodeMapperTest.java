@@ -1,5 +1,7 @@
 package com.superteam.intranet.mapper;
 
+import com.superteam.intranet.mapper.dashboard.weather.WeatherCodeMapper;
+
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
 

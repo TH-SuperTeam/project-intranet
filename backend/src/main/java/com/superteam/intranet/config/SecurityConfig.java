@@ -1,6 +1,6 @@
 package com.superteam.intranet.config;
 
-import com.superteam.intranet.repository.UserRepository;
+import com.superteam.intranet.repository.user.UserRepository;
 import com.superteam.intranet.security.JwtAuthenticationFilter;
 import com.superteam.intranet.security.JwtService;
 import jakarta.servlet.http.HttpServletResponse;
@@ -46,6 +46,7 @@ public class SecurityConfig {
                         cors.configurationSource(corsConfigurationSource())
                 )
 
+                // API:t använder Bearer-token i stället för sessionscookies.
                 .csrf(csrf -> csrf.disable())
 
                 .sessionManagement(session ->
@@ -72,7 +73,15 @@ public class SecurityConfig {
                         .requestMatchers(HttpMethod.POST, "/api/auth/logout")
                         .authenticated()
 
-                        .requestMatchers("/api/auth/**").permitAll()
+                        // Publika endpoints för inloggning och lösenordsåterställning
+                        .requestMatchers(
+                                HttpMethod.POST,
+                                "/api/auth/login",
+                                "/api/auth/forgot-password",
+                                "/api/auth/reset-password",
+                                "/api/auth/validate-reset-token"
+                        )
+                        .permitAll()
 
                         .requestMatchers(HttpMethod.GET, "/api/weather").permitAll()
 
@@ -94,14 +103,13 @@ public class SecurityConfig {
                         .requestMatchers(HttpMethod.POST, "/api/users")
                         .hasRole("ADMIN")
 
-                        .requestMatchers(HttpMethod.POST, "/api/news/**")
-                        .hasRole("ADMIN")
+                                // Alla inloggade användare får läsa interna nyheter
+                                .requestMatchers(HttpMethod.GET, "/api/news", "/api/news/**")
+                                .authenticated()
 
-                        .requestMatchers(HttpMethod.PUT, "/api/news/**")
-                        .hasRole("ADMIN")
-
-                        .requestMatchers(HttpMethod.DELETE, "/api/news/**")
-                        .hasRole("ADMIN")
+// Endast administratörer får hantera nyheter
+                                .requestMatchers("/api/news", "/api/news/**")
+                                .hasRole("ADMIN")
 
                         // Scheman och avvikelser
                         // Alla inloggade får läsa
@@ -119,7 +127,7 @@ public class SecurityConfig {
                         )
                         .hasAnyRole("ADMIN", "TEACHER")
 
-                                // Programs, Classes & Classrooms
+                                // Utbildningar, klasser och klassrum
                                 // Alla inloggade får läsa
                                 .requestMatchers(
                                         HttpMethod.GET,
