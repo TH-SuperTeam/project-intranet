@@ -11,7 +11,7 @@
   Skriv ärligt. Det här är bra underlag för er individuella reflektion.
 -->
 
-**Datum:** 2016-11-16
+**Datum:** 2026-11-16
 
 **Deltagare:** Inna, Josefine, Caroline, Mette, Sofie
 
@@ -21,7 +21,7 @@
 
 | Åtgärd | Blev den av? | Hjälpte den? |
 | ------ | ------------ | ------------ |
-|    N/A    |              |              |
+| N/A    |              |              |
 
 ## Vad gick bra?
 
@@ -40,10 +40,10 @@
 
 <!-- Högst 2–3. Konkreta, med ansvarig. "Bli bättre på att kommunicera" är inte en åtgärd. -->
 
-| Åtgärd | Ansvarig |
-| ------ | -------- |
-| Sprint planeringen ska planera för fler issues. När issues är klara är man klar för veckan |  Alla   |
-|        |          |
+| Åtgärd                                                                                     | Ansvarig |
+| ------------------------------------------------------------------------------------------ | -------- |
+| Sprint planeringen ska planera för fler issues. När issues är klara är man klar för veckan | Alla     |
+|                                                                                            |          |
 
 ## Ändringar i Definition of Done eller gruppkontrakt
 
