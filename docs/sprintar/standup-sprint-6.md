@@ -29,14 +29,15 @@
 |   Josefine   |    Ja     |  #221, #227  |  #229    |        |
 |   Mette   |    Ja     |   #219  |   Individuell reflektion   |        |
 
-## Torsdag ÅÅÅÅ-MM-DD
+## Torsdag 2026-12-03
 
 | Namn | Närvaro | Igår | Idag | Hinder |
 | ---- | ------- | ---- | ---- | ------ |
-|      |         |      |      |        |
-|      |         |      |      |        |
-|      |         |      |      |        |
-|      |         |      |      |        |
+|   Sofie   |    Ja     |   N/A  |  Förberedelse inför redovisning   |        |
+|   Inna   |     Ja    |   #192   |  Förberedelse inför redovisning   |        |
+|   Caroline   |     Ja    |  Individuell reflektion |   Förberedelse inför redovisning   |        |
+|   Josefine   |    Ja     |  #229, #236 |   Förberedelse inför redovisning   |        |
+|   Mette   |    Ja     |   Individuell reflektion  |    Förberedelse inför redovisning  |        |
 
 ## Fredag ÅÅÅÅ-MM-DD
 
