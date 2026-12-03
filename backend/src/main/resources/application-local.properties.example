@@ -1,0 +1,14 @@
+# Kopiera till application-local.properties och fyll i dina egna värden.
+# application-local.properties ska ALDRIG pushas till GitHub.
+
+# Enzonic database password
+DB_PASSWORD=
+
+# Enable simulated password reset for local development only
+password-reset.log-reset-link=true
+
+# JWT-nyckel (Base64, 32 bytes). Se README.
+JWT_SECRET=DIN_JWT_NYCKEL
+
+# Trafiklab API-nyckel. Se README.
+TRAFIKLAB_API_KEY=DIN_TRAFIKLAB_NYCKEL
