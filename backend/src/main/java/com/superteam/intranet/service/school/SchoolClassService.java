@@ -116,8 +116,8 @@ public class SchoolClassService {
             validateActiveProgram(program);
         }
 
-        if (schoolClassRepository.existsByProgramIdAndNameIgnoreCase(
-                request.programId(), request.name().trim())) {
+        if (schoolClassRepository.existsByProgramIdAndNameIgnoreCaseAndIdNot(
+                request.programId(), request.name().trim(), id)) {
             throw new ResponseStatusException(
                     HttpStatus.CONFLICT,
                     "Det finns redan en klass med detta namn på utbildningen"
