@@ -139,9 +139,21 @@ Bussavgångarna hämtas från Trafiklabs Realtime API.
 
 1. Skapa ett konto på [Trafiklab](https://www.trafiklab.se/).
 2. Skapa ett projekt och aktivera Realtime API.
-3. Generera en API-nyckel och lägg den som `TRAFIKLAB_API_KEY` i `application-local.properties`.
+3. Generera en API-nyckel och lägg den som `TRAFIKLAB_API_KEY`
+   i `application-local.properties`.
 
-`TODO: verifiera om appen startar med ett påhittat värde, och beskriv vad som visas i bussvidgeten utan riktig nyckel.`
+En giltig API-nyckel krävs endast för att visa bussavgångar.
+Applikationen kan startas och användas även med en tom eller
+ogiltig API-nyckel.
+
+Om en giltig API-nyckel saknas visar transportwidgeten följande
+felmeddelande:
+
+> Något gick fel  
+> Det gick inte att hämta avgångarna just nu.  
+> Vänligen försök igen senare.
+
+Övriga widgets på den publika dashboarden påverkas inte.
 
 Vädret hämtas från SMHI och kräver ingen nyckel.
 
